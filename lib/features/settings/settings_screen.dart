@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/review_prompt.dart';
+import '../../core/share/challenge.dart';
 import '../../core/achievements.dart';
 import '../../core/app_config.dart';
 import '../../core/goal.dart';
@@ -204,6 +205,12 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: const Text('Opens your email app'),
             trailing: const Icon(Icons.chevron_right),
             onTap: sendFeedback,
+          ),
+          ListTile(
+            title: const Text('Challenge a friend'),
+            subtitle: const Text('Share a 7-day focus challenge'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => shareChallenge(context, ref),
           ),
           ListTile(
             title: const Text('Rate Stillscreen'),

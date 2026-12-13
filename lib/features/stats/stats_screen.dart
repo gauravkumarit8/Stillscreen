@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../core/focus_choices.dart';
 import '../../core/focus_choices_provider.dart';
 import '../../core/achievements.dart';
+import '../../core/share/challenge.dart';
 import '../../core/goal.dart';
 import '../../core/insights.dart';
 import '../../core/levels.dart';
@@ -104,6 +105,16 @@ class StatsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           LevelCard(level: levelFor(stats.totalMinutes)),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.emoji_events_outlined),
+              label: const Text('Challenge a friend'),
+              onPressed: () =>
+                  shareChallenge(context, ref, streak: stats.currentStreak),
+            ),
+          ),
           const SizedBox(height: 16),
           InkWell(
             borderRadius: BorderRadius.circular(12),

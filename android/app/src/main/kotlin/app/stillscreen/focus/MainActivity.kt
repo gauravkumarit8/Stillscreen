@@ -353,6 +353,16 @@ class MainActivity : FlutterActivity() {
                         }
                     }
 
+                    "shareText" -> {
+                        val text = (call.arguments as? Map<*, *>)?.get("text") as? String ?: ""
+                        try {
+                            shareText(text)
+                            result.success(null)
+                        } catch (e: Exception) {
+                            result.error("share_failed", e.message, null)
+                        }
+                    }
+
                     "stopSession" -> {
                         BlockStore.stopSession(this)
                         updateRecentsVisibility()
@@ -408,6 +418,15 @@ class MainActivity : FlutterActivity() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         startActivity(Intent.createChooser(send, "Share your streak"))
+    }
+
+    /** Opens Android's share sheet with plain text. */
+    private fun shareText(text: String) {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        startActivity(Intent.createChooser(send, "Challenge a friend"))
     }
 
     /** An app's icon as a small PNG. Runs on the background thread. */

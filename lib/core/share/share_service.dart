@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// itself needs no internet access.
 abstract class ShareService {
   Future<void> shareImage(Uint8List png, String text);
+  Future<void> shareText(String text);
 }
 
 class AndroidShareService implements ShareService {
@@ -15,11 +16,21 @@ class AndroidShareService implements ShareService {
   Future<void> shareImage(Uint8List png, String text) async {
     await _channel.invokeMethod<void>('shareImage', {'bytes': png, 'text': text});
   }
+
+  @override
+  Future<void> shareText(String text) async {
+    await _channel.invokeMethod<void>('shareText', {'text': text});
+  }
 }
 
 class UnsupportedShareService implements ShareService {
   @override
   Future<void> shareImage(Uint8List png, String text) async {
+    throw UnsupportedError('Sharing works on Android only.');
+  }
+
+  @override
+  Future<void> shareText(String text) async {
     throw UnsupportedError('Sharing works on Android only.');
   }
 }

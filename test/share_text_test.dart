@@ -9,6 +9,20 @@ void main() {
     test('zero', () => expect(formatMinutes(0), '0 min'));
   });
 
+  group('challengeText', () {
+    test('mentions the streak when there is one', () {
+      final text = challengeText(streak: 5);
+      expect(text, contains('5-day focus streak'));
+      expect(text, contains('7-day focus challenge'));
+    });
+
+    test('works without a streak and adds the link', () {
+      final text = challengeText(link: 'https://example.com/x');
+      expect(text, isNot(contains('-day focus streak')));
+      expect(text, endsWith('\nhttps://example.com/x'));
+    });
+  });
+
   group('shareCaption', () {
     test('uses the streak when there is one', () {
       expect(shareCaption(streak: 6, totalMinutes: 300),
