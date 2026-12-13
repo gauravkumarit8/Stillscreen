@@ -74,6 +74,18 @@ object BlockInfo {
         return listOf(circle, label)
     }
 
+    /** Main message when a schedule (not a session) is blocking an app. */
+    fun scheduledMessage(ctx: Context, appName: String): String =
+        if (BlockStore.windDownIsStudy(ctx)) {
+            "Study time.\n$appName is blocked until your study hours end."
+        } else {
+            "Time to switch off.\n$appName is paused until your work hours start."
+        }
+
+    /** Button text for the scheduled block screen. */
+    fun scheduledButton(ctx: Context): String =
+        if (BlockStore.windDownIsStudy(ctx)) "Back to focus" else "Okay"
+
     /** Shown just under the main message: how the session is going, the streak and the exam. */
     fun topViews(ctx: Context, windDown: Boolean): List<View> {
         val views = mutableListOf<View>()

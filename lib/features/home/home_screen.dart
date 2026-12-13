@@ -21,6 +21,7 @@ import '../../core/installed_apps.dart';
 import '../../core/models.dart';
 import '../../core/pomodoro.dart';
 import '../../core/prefs.dart';
+import '../../core/winddown.dart';
 import '../../core/reminder.dart';
 import '../../core/reminder_service.dart';
 import '../../core/session_length.dart';
@@ -418,6 +419,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // New mode means new reminder wording.
     ref.listen<UserMode?>(userModeProvider, (_, __) {
       ref.read(reminderProvider.notifier).resync();
+      ref.read(windDownProvider.notifier).resync();
     });
 
     final end = _sessionEnd;
@@ -462,7 +464,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             const ExamCard(),
             const SizedBox(height: 16),
           ],
-          if (mode == UserMode.professional) ...[
+          if (mode == UserMode.professional || mode == UserMode.student) ...[
             const WindDownCard(),
             const SizedBox(height: 16),
           ],

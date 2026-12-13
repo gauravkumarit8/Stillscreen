@@ -32,6 +32,7 @@ abstract class BlockingEngine {
     required int startMinute,
     required int endMinute,
     required Set<String> packages,
+    bool study = false,
   });
   Future<void> setMindfulPause({
     required bool enabled,
@@ -123,6 +124,7 @@ class AndroidBlockingEngine implements BlockingEngine {
     required int startMinute,
     required int endMinute,
     required Set<String> packages,
+    bool study = false,
   }) async {
     await _channel.invokeMethod<void>('setWindDown', {
       'enabled': enabled,
@@ -130,6 +132,7 @@ class AndroidBlockingEngine implements BlockingEngine {
       'startMinute': startMinute,
       'endMinute': endMinute,
       'packages': packages.toList(),
+      'study': study,
     });
   }
 
@@ -261,6 +264,7 @@ class PreviewBlockingEngine implements BlockingEngine {
     required int startMinute,
     required int endMinute,
     required Set<String> packages,
+    bool study = false,
   }) async {}
 
   @override

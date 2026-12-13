@@ -123,7 +123,8 @@ class MainActivity : FlutterActivity() {
                             startMinute = (args["startMinute"] as? Number)?.toInt() ?: 0,
                             endMinute = (args["endMinute"] as? Number)?.toInt() ?: 0,
                             packages = (args["packages"] as? List<*>)
-                                ?.filterIsInstance<String>()?.toSet() ?: emptySet()
+                                ?.filterIsInstance<String>()?.toSet() ?: emptySet(),
+                            study = args["study"] as? Boolean ?: false
                         )
                         result.success(null)
                     }

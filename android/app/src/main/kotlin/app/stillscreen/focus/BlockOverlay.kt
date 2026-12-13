@@ -91,7 +91,7 @@ class BlockOverlay(private val service: AccessibilityService) {
 
         val message = TextView(service).apply {
             text = if (windDown) {
-                "Time to switch off.\n$appName is paused until your work hours start."
+                BlockInfo.scheduledMessage(service, appName)
             } else {
                 "Take a breath.\n$appName is blocked during your focus session."
             }
@@ -110,7 +110,7 @@ class BlockOverlay(private val service: AccessibilityService) {
             setPadding(dp(16), 0, dp(16), dp(24))
         }
         val button = Button(service).apply {
-            text = if (windDown) "Okay" else "Back to focus"
+            text = if (windDown) BlockInfo.scheduledButton(service) else "Back to focus"
             isAllCaps = false
             textSize = 16f
             stateListAnimator = null

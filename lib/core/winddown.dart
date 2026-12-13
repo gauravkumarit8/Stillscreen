@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'blocking/blocking_engine.dart';
+import 'models.dart';
 import 'prefs.dart';
 
 /// Days use ISO numbering: Monday = 1 ... Sunday = 7.
@@ -46,6 +47,7 @@ Future<void> _pushToNative(Ref ref) async {
         startMinute: config.startMinute,
         endMinute: config.endMinute,
         packages: apps,
+        study: ref.read(userModeProvider) == UserMode.student,
       );
 }
 
@@ -61,6 +63,10 @@ class WindDownNotifier extends Notifier<WindDownConfig> {
       endMinute: prefs.getInt('wd_end') ?? 8 * 60,
     );
   }
+
+  /// Sends the schedule to the native side again, e.g. after the user switches
+  /// between Student and Professional, which changes the wording shown there.
+  Future<void> resync() => _pushToNative(ref);
 
   Future<void> update(WindDownConfig config) async {
     state = config;

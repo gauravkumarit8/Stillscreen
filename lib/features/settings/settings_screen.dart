@@ -162,7 +162,9 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/pause'),
           ),
           ListTile(
-            title: const Text('End-of-day wind-down'),
+            title: Text(mode == UserMode.student
+                ? 'Study hours'
+                : 'End-of-day wind-down'),
             subtitle: Text(windDown.enabled
                 ? '${formatMinute(context, windDown.startMinute)} to '
                     '${formatMinute(context, windDown.endMinute)}'

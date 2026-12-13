@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/installed_apps.dart';
+import '../../core/models.dart';
+import '../../core/prefs.dart';
 import '../../core/winddown.dart';
 
 class WindDownCard extends ConsumerWidget {
@@ -16,6 +18,7 @@ class WindDownCard extends ConsumerWidget {
     final chosenCount =
         installedCount(ref.watch(installedAppsProvider).valueOrNull, apps);
     final text = Theme.of(context).textTheme;
+    final student = ref.watch(userModeProvider) == UserMode.student;
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -29,7 +32,7 @@ class WindDownCard extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.nightlight_outlined,
+            Icon(student ? Icons.menu_book_outlined : Icons.nightlight_outlined,
                 color: config.enabled
                     ? Theme.of(context).colorScheme.onSurface
                     : stillTeal),
@@ -40,16 +43,21 @@ class WindDownCard extends ConsumerWidget {
                 children: [
                   Text(
                     config.enabled
-                        ? 'Wind-down is on'
-                        : 'Set up end-of-day wind-down',
+                        ? (student ? 'Study hours are on' : 'Wind-down is on')
+                        : (student
+                            ? 'Set up study hours'
+                            : 'Set up end-of-day wind-down'),
                     style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   Text(
                     config.enabled
                         ? '${formatMinute(context, config.startMinute)} to '
                             '${formatMinute(context, config.endMinute)}, '
-                            '$chosenCount work apps paused'
-                        : 'Pause work apps after hours so you can switch off.',
+                            '$chosenCount ${student ? 'apps blocked' : 'work apps paused'}'
+                        : (student
+                            ? 'Block distracting apps at your usual study time, '
+                                'with no session needed.'
+                            : 'Pause work apps after hours so you can switch off.'),
                   ),
                 ],
               ),

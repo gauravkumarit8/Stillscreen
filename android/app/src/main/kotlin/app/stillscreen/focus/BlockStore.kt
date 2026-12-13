@@ -34,6 +34,7 @@ object BlockStore {
     private const val KEY_WD_START = "wd_start"
     private const val KEY_WD_END = "wd_end"
     private const val KEY_WD_APPS = "wd_apps"
+    private const val KEY_WD_STUDY = "wd_study"
 
     private fun prefs(ctx: Context) =
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -352,9 +353,11 @@ object BlockStore {
         days: Set<Int>,
         startMinute: Int,
         endMinute: Int,
-        packages: Set<String>
+        packages: Set<String>,
+        study: Boolean = false
     ) {
         prefs(ctx).edit()
+            .putBoolean(KEY_WD_STUDY, study)
             .putBoolean(KEY_WD_ENABLED, enabled)
             .putStringSet(KEY_WD_DAYS, days.map { it.toString() }.toSet())
             .putInt(KEY_WD_START, startMinute)
@@ -362,6 +365,10 @@ object BlockStore {
             .putStringSet(KEY_WD_APPS, packages)
             .apply()
     }
+
+    /** True when the schedule is a student's "study hours" rather than a work wind-down. */
+    fun windDownIsStudy(ctx: Context): Boolean =
+        prefs(ctx).getBoolean(KEY_WD_STUDY, false)
 
     fun getWindDownApps(ctx: Context): Set<String> =
         prefs(ctx).getStringSet(KEY_WD_APPS, emptySet()) ?: emptySet()

@@ -5,6 +5,7 @@ import '../../core/app_packs.dart';
 import '../../core/blocking/blocking_engine.dart';
 import '../../core/essential_apps.dart';
 import '../../core/installed_apps.dart';
+import '../../core/models.dart';
 import '../../core/pause.dart';
 import '../../core/prefs.dart';
 import '../../core/winddown.dart';
@@ -13,15 +14,17 @@ import 'app_icon.dart';
 /// Which list of apps the picker edits.
 enum AppListKind { focus, windDown, pause }
 
-String _titleFor(AppListKind kind) => switch (kind) {
+String _titleFor(AppListKind kind, {bool student = false}) => switch (kind) {
       AppListKind.focus => 'Apps to block',
-      AppListKind.windDown => 'Work apps to pause',
+      AppListKind.windDown =>
+        student ? 'Apps to block in study hours' : 'Work apps to pause',
       AppListKind.pause => 'Apps to pause',
     };
 
-List<AppPack> _packsFor(AppListKind kind) => switch (kind) {
+List<AppPack> _packsFor(AppListKind kind, {bool student = false}) =>
+    switch (kind) {
       AppListKind.focus => focusPacks,
-      AppListKind.windDown => windDownPacks,
+      AppListKind.windDown => student ? focusPacks : windDownPacks,
       AppListKind.pause => pausePacks,
     };
 
@@ -83,7 +86,10 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_titleFor(widget.kind)),
+        title: Text(_titleFor(
+          widget.kind,
+          student: ref.watch(userModeProvider) == UserMode.student,
+        )),
         actions: [
           IconButton(
             tooltip: 'Refresh app list',
@@ -108,7 +114,11 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
   Widget _buildList(List<InstalledApp> all) {
     final selected = ref.watch(_sourceFor(widget.kind));
     final query = _query.trim().toLowerCase();
-    final isFocus = widget.kind == AppListKind.focus;
+    final student = ref.watch(userModeProvider) == UserMode.student;
+    // Study hours block distractions just like a focus session does, so they
+    // get the same suggestions and the same payment-app safety net.
+    final isFocus = widget.kind == AppListKind.focus ||
+        (widget.kind == AppListKind.windDown && student);
 
     final visible = query.isEmpty
         ? all
@@ -124,7 +134,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
 
     // Only show packs that have at least one installed app.
     final packs = <(AppPack, List<String>)>[
-      for (final pack in _packsFor(widget.kind))
+      for (final pack in _packsFor(widget.kind, student: student))
         (
           pack,
           all
@@ -236,6 +246,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
                       key: ValueKey(app.package),
                       app: app,
                       kind: widget.kind,
+                      warnEssential: isFocus,
                     );
                   },
                 ),
@@ -248,10 +259,16 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
 /// Watches only its own selection state, so ticking one app rebuilds one row
 /// instead of the whole list.
 class _AppTile extends ConsumerWidget {
-  const _AppTile({super.key, required this.app, required this.kind});
+  const _AppTile({
+    super.key,
+    required this.app,
+    required this.kind,
+    required this.warnEssential,
+  });
 
   final InstalledApp app;
   final AppListKind kind;
+  final bool warnEssential;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -263,7 +280,7 @@ class _AppTile extends ConsumerWidget {
       title: Text(app.label),
       value: isSelected,
       onChanged: (_) async {
-        if (kind == AppListKind.focus && !isSelected && isEssentialApp(app)) {
+        if (warnEssential && !isSelected && isEssentialApp(app)) {
           final proceed = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
