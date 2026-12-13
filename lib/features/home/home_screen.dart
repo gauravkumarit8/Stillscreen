@@ -81,6 +81,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     Future.microtask(_syncReminder);
     // A session may have ended while the app was closed.
     Future.microtask(_settleIfFinished);
+    // Opened from the shortcut or the Quick Settings tile.
+    Future.microtask(_handleLaunchAction);
   }
 
   @override
@@ -96,7 +98,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (state == AppLifecycleState.resumed) {
       _refreshPermission();
       _settleIfFinished();
+      _handleLaunchAction();
     }
+  }
+
+  /// The long-press shortcut and the Quick Settings tile open the app and ask
+  /// for a session. The usual checks still run, so nothing starts blindly.
+  Future<void> _handleLaunchAction() async {
+    final action = await ref.read(blockingEngineProvider).consumeLaunchAction();
+    if (action != 'start_focus' || !mounted) return;
+    final end = _sessionEnd;
+    if (end != null && end.isAfter(DateTime.now())) return;
+    await _start();
   }
 
   Future<void> _refreshPermission() async {

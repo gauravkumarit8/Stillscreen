@@ -21,6 +21,29 @@ class MainActivity : FlutterActivity() {
     private val labelCache = ConcurrentHashMap<String, String>()
     private var pendingNotificationResult: MethodChannel.Result? = null
 
+    // Set when a shortcut or the Quick Settings tile opens the app asking to
+    // start a session. Dart reads it once; it expires so a stale request can
+    // never start a session later by surprise.
+    private var launchAction: String? = null
+    private var launchActionAt = 0L
+
+    private fun rememberLaunchAction(intent: Intent?) {
+        if (intent?.action == ACTION_START_FOCUS) {
+            launchAction = "start_focus"
+            launchActionAt = System.currentTimeMillis()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        rememberLaunchAction(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        rememberLaunchAction(intent)
+    }
+
     override fun onResume() {
         super.onResume()
         updateRecentsVisibility()
@@ -127,6 +150,12 @@ class MainActivity : FlutterActivity() {
                             study = args["study"] as? Boolean ?: false
                         )
                         result.success(null)
+                    }
+
+                    "consumeLaunchAction" -> {
+                        val fresh = System.currentTimeMillis() - launchActionAt < 15_000L
+                        result.success(if (fresh) launchAction else null)
+                        launchAction = null
                     }
 
                     "getManufacturer" -> result.success(Build.MANUFACTURER ?: "")
@@ -484,6 +513,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         const val CHANNEL = "app.stillscreen.focus/blocking"
+        const val ACTION_START_FOCUS = "app.stillscreen.focus.START_FOCUS"
         const val NOTIFICATION_PERMISSION = "android.permission.POST_NOTIFICATIONS"
         const val REQUEST_NOTIFICATIONS = 7001
     }

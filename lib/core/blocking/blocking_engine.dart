@@ -70,6 +70,10 @@ abstract class BlockingEngine {
   /// permission can show as on while the phone has stopped the service.
   Future<bool> isServiceConnected();
 
+  /// "start_focus" if a shortcut or the Quick Settings tile just opened the app
+  /// to start a session. Returns it once, then null.
+  Future<String?> consumeLaunchAction();
+
   /// The last app the service saw and the last time it tried to block one.
   Future<BlockDiagnostics> blockDiagnostics();
 
@@ -212,6 +216,10 @@ class AndroidBlockingEngine implements BlockingEngine {
       (await _channel.invokeMethod<bool>('isServiceConnected')) ?? false;
 
   @override
+  Future<String?> consumeLaunchAction() =>
+      _channel.invokeMethod<String>('consumeLaunchAction');
+
+  @override
   Future<BlockDiagnostics> blockDiagnostics() async {
     final raw = await _channel.invokeMapMethod<Object?, Object?>('blockDiagnostics');
     return raw == null ? const BlockDiagnostics() : BlockDiagnostics.fromMap(raw);
@@ -305,6 +313,9 @@ class PreviewBlockingEngine implements BlockingEngine {
 
   @override
   Future<bool> isServiceConnected() async => true;
+
+  @override
+  Future<String?> consumeLaunchAction() async => null;
 
   @override
   Future<BlockDiagnostics> blockDiagnostics() async => const BlockDiagnostics();
