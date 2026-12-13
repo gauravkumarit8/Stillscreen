@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_packs.dart';
 import '../../core/blocking/blocking_engine.dart';
+import '../../core/essential_apps.dart';
 import '../../core/installed_apps.dart';
 import '../../core/pause.dart';
 import '../../core/prefs.dart';
@@ -107,19 +108,50 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
   Widget _buildList(List<InstalledApp> all) {
     final selected = ref.watch(_sourceFor(widget.kind));
     final query = _query.trim().toLowerCase();
+    final isFocus = widget.kind == AppListKind.focus;
 
     final visible = query.isEmpty
         ? all
         : all.where((a) => a.label.toLowerCase().contains(query)).toList();
-    final visiblePackages = visible.map((a) => a.package).toList();
-    final selectedVisible = visiblePackages.where(selected.contains).length;
-    final allSelected = visible.isNotEmpty && selectedVisible == visible.length;
+    // In the block list, payments, banking and authenticator apps are never
+    // ticked in bulk, so nobody gets locked out of money or accounts.
+    final selectable =
+        isFocus ? visible.where((a) => !isEssentialApp(a)).toList() : visible;
+    final selectablePackages = selectable.map((a) => a.package).toList();
+    final selectedVisible = selectablePackages.where(selected.contains).length;
+    final allSelected =
+        selectable.isNotEmpty && selectedVisible == selectable.length;
 
     // Only show packs that have at least one installed app.
     final packs = <(AppPack, List<String>)>[
       for (final pack in _packsFor(widget.kind))
-        (pack, all.where(pack.matches).map((a) => a.package).toList()),
+        (
+          pack,
+          all
+              .where((a) => pack.matches(a) && !(isFocus && isEssentialApp(a)))
+              .map((a) => a.package)
+              .toList()
+        ),
     ].where((entry) => entry.$2.isNotEmpty).toList();
+
+    // With no search, the block list starts with the usual distractions.
+    final suggested = (isFocus && query.isEmpty)
+        ? all
+            .where((a) =>
+                !isEssentialApp(a) &&
+                focusPacks.any((pack) => pack.matches(a)))
+            .toList()
+        : <InstalledApp>[];
+    final suggestedPackages = suggested.map((a) => a.package).toSet();
+    final rows = <Object>[
+      if (suggested.isNotEmpty) ...[
+        'Suggested distractions',
+        ...suggested,
+        'All other apps',
+        ...visible.where((a) => !suggestedPackages.contains(a.package)),
+      ] else
+        ...visible,
+    ];
 
     return Column(
       children: [
@@ -160,25 +192,52 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
         CheckboxListTile(
           tristate: true,
           value: allSelected ? true : (selectedVisible == 0 ? false : null),
-          onChanged: visible.isEmpty
+          onChanged: selectable.isEmpty
               ? null
-              : (_) => _setMany(ref, widget.kind, visiblePackages, !allSelected),
+              : (_) {
+                  _setMany(ref, widget.kind, selectablePackages, !allSelected);
+                  final skipped = visible.length - selectable.length;
+                  if (isFocus && !allSelected && skipped > 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Skipped $skipped payment, banking or authenticator '
+                          '${skipped == 1 ? 'app' : 'apps'}. Tick them '
+                          'yourself if you want them blocked.',
+                        ),
+                      ),
+                    );
+                  }
+                },
           title: Text(query.isEmpty
               ? 'Select all'
               : 'Select all matching "${_query.trim()}"'),
-          subtitle: Text('$selectedVisible of ${visible.length} selected'),
+          subtitle: Text('$selectedVisible of ${selectable.length} selected'),
         ),
         const Divider(height: 1),
         Expanded(
           child: visible.isEmpty
               ? const Center(child: Text('No apps match your search.'))
               : ListView.builder(
-                  itemCount: visible.length,
-                  itemBuilder: (_, i) => _AppTile(
-                    key: ValueKey(visible[i].package),
-                    app: visible[i],
-                    kind: widget.kind,
-                  ),
+                  itemCount: rows.length,
+                  itemBuilder: (_, i) {
+                    final row = rows[i];
+                    if (row is String) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                        child: Text(
+                          row,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      );
+                    }
+                    final app = row as InstalledApp;
+                    return _AppTile(
+                      key: ValueKey(app.package),
+                      app: app,
+                      kind: widget.kind,
+                    );
+                  },
                 ),
         ),
       ],
@@ -203,7 +262,34 @@ class _AppTile extends ConsumerWidget {
       secondary: AppIcon(package: app.package),
       title: Text(app.label),
       value: isSelected,
-      onChanged: (_) => _toggle(ref, kind, app.package),
+      onChanged: (_) async {
+        if (kind == AppListKind.focus && !isSelected && isEssentialApp(app)) {
+          final proceed = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              scrollable: true,
+              title: Text('Block ${app.label}?'),
+              content: const Text(
+                'This looks like a payment, banking or authenticator app. '
+                'You might need it for a payment or a login code while '
+                'blocking is on.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Keep it available'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Block anyway'),
+                ),
+              ],
+            ),
+          );
+          if (proceed != true) return;
+        }
+        await _toggle(ref, kind, app.package);
+      },
     );
   }
 }
