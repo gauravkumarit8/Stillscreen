@@ -17,22 +17,28 @@ class SessionRecord {
     required this.start,
     required this.minutes,
     required this.completed,
+    this.subject,
   });
 
   final DateTime start;
   final int minutes;
   final bool completed;
 
+  /// What the session was for (for example "Physics"), if the user said.
+  final String? subject;
+
   Map<String, dynamic> toJson() => {
         's': start.millisecondsSinceEpoch,
         'm': minutes,
         'c': completed,
+        if (subject != null) 't': subject,
       };
 
   factory SessionRecord.fromJson(Map<String, dynamic> j) => SessionRecord(
         start: DateTime.fromMillisecondsSinceEpoch(j['s'] as int),
         minutes: j['m'] as int,
         completed: j['c'] as bool,
+        subject: j['t'] is String ? j['t'] as String : null,
       );
 }
 

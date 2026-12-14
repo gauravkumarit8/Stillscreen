@@ -28,6 +28,7 @@ object BlockStore {
     private const val KEY_STREAK_DONE = "streak_goal_done"
     private const val KEY_STREAK_TO_GO = "streak_minutes_to_goal"
     private const val KEY_REASON = "reason"
+    private const val KEY_SUBJECT = "session_subject"
     private const val LEDGER_PREFIX = "mins_"
     private const val KEY_WD_ENABLED = "wd_enabled"
     private const val KEY_WD_DAYS = "wd_days"
@@ -221,6 +222,18 @@ object BlockStore {
     /** A short personal note shown on the pause and block screens. */
     fun setReason(ctx: Context, reason: String) {
         prefs(ctx).edit().putString(KEY_REASON, reason.trim().take(80)).apply()
+    }
+
+    /** What the running session is for, for example "Physics". */
+    fun setSessionSubject(ctx: Context, subject: String) {
+        prefs(ctx).edit().putString(KEY_SUBJECT, subject.trim().take(24)).apply()
+    }
+
+    /** The subject line for the block screen, only while a session runs. */
+    fun sessionSubjectLine(ctx: Context): String? {
+        if (!isSessionActive(ctx)) return null
+        val subject = prefs(ctx).getString(KEY_SUBJECT, "")?.trim().orEmpty()
+        return if (subject.isEmpty()) null else "Working on: $subject"
     }
 
     fun reason(ctx: Context): String = prefs(ctx).getString(KEY_REASON, "") ?: ""

@@ -90,6 +90,7 @@ object BlockInfo {
     fun topViews(ctx: Context, windDown: Boolean): List<View> {
         val views = mutableListOf<View>()
         if (!windDown) {
+            BlockStore.sessionSubjectLine(ctx)?.let { views += line(ctx, it, 16f, WHITE) }
             BlockStore.sessionProgressLine(ctx)?.let { views += line(ctx, it, 16f, TEAL) }
             BlockStore.streakLine(ctx)?.let { views += line(ctx, it, 15f, WHITE) }
         }

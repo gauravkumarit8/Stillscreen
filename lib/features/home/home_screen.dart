@@ -21,7 +21,9 @@ import '../../core/installed_apps.dart';
 import '../../core/models.dart';
 import '../../core/pomodoro.dart';
 import '../../core/prefs.dart';
+import '../../core/subjects.dart';
 import '../../core/winddown.dart';
+import 'subject_dialog.dart';
 import '../../core/reminder.dart';
 import '../../core/reminder_service.dart';
 import '../../core/session_length.dart';
@@ -60,12 +62,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Timer? _watch;
   bool _settling = false;
   late int _pickedMinutes;
+  String? _subject;
 
   @override
   void initState() {
     super.initState();
     _pickedMinutes =
         normalizeSessionMinutes(ref.read(sharedPrefsProvider).getInt(_lengthKey));
+    _subject = cleanSubject(ref.read(sharedPrefsProvider).getString(lastSubjectKey));
     WidgetsBinding.instance.addObserver(this);
     _refreshPermission();
     // Make sure the block screens know about an exam saved before this version.
@@ -182,6 +186,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     await prefs.remove(sessionEndKey);
     await prefs.remove(sessionStartKey);
     await prefs.remove(sessionStrictKey);
+    await prefs.remove(sessionSubjectKey);
     await ref.read(blockingEngineProvider).stopSession();
   }
 
@@ -197,11 +202,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     DateTime? finishedStart;
     try {
       final start = _sessionStart;
+      final subject =
+          ref.read(sharedPrefsProvider).getString(sessionSubjectKey);
       await _clearSession();
       if (start != null) {
         final minutes = end.difference(start).inMinutes;
         await ref.read(sessionLogProvider.notifier).add(
-              SessionRecord(start: start, minutes: minutes, completed: true),
+              SessionRecord(
+                start: start,
+                minutes: minutes,
+                completed: true,
+                subject: subject,
+              ),
             );
         finishedMinutes = minutes;
         finishedStart = start;
@@ -347,6 +359,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     } catch (_) {
       // The block screen just will not mention the streak.
     }
+    final subject = cleanSubject(_subject);
+    try {
+      await engine.setSessionSubject(subject ?? '');
+    } catch (_) {
+      // The block screen just will not mention the subject.
+    }
+    if (subject == null) {
+      await prefs.remove(sessionSubjectKey);
+    } else {
+      await prefs.setString(sessionSubjectKey, subject);
+    }
     await engine.startSession(duration);
     await prefs.setInt(sessionStartKey, now.millisecondsSinceEpoch);
     await prefs.setInt(sessionEndKey, now.add(duration).millisecondsSinceEpoch);
@@ -368,13 +391,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
+  Future<void> _pickSubject() async {
+    final picked = await askSubject(
+      context,
+      suggestions: suggestedSubjects(ref.read(userModeProvider)),
+      current: _subject,
+    );
+    if (picked == null || !mounted) return;
+    final subject = cleanSubject(picked);
+    final prefs = ref.read(sharedPrefsProvider);
+    if (subject == null) {
+      await prefs.remove(lastSubjectKey);
+    } else {
+      await prefs.setString(lastSubjectKey, subject);
+    }
+    if (mounted) setState(() => _subject = subject);
+  }
+
   Future<void> _end() async {
     final start = _sessionStart;
+    final subject = ref.read(sharedPrefsProvider).getString(sessionSubjectKey);
     await _clearSession();
     if (start != null) {
       final minutes = DateTime.now().difference(start).inMinutes;
       await ref.read(sessionLogProvider.notifier).add(
-            SessionRecord(start: start, minutes: minutes, completed: false),
+            SessionRecord(
+              start: start,
+              minutes: minutes,
+              completed: false,
+              subject: subject,
+            ),
           );
     }
     if (mounted) setState(() {});
@@ -535,19 +581,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           if (!active) ...[
             // Makes the chosen apps visible before the user starts, so
             // nobody begins a session without knowing what will be blocked.
-            Center(
-              child: ActionChip(
-                avatar: Icon(
-                  blockedCount == 0 ? Icons.add : Icons.block,
-                  size: 18,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                ActionChip(
+                  avatar: Icon(
+                    blockedCount == 0 ? Icons.add : Icons.block,
+                    size: 18,
+                  ),
+                  label: Text(
+                    blockedCount == 0
+                        ? 'Choose apps to block'
+                        : 'Blocking $blockedCount ${blockedCount == 1 ? 'app' : 'apps'}',
+                  ),
+                  onPressed: () => context.push('/apps'),
                 ),
-                label: Text(
-                  blockedCount == 0
-                      ? 'Choose apps to block'
-                      : 'Blocking $blockedCount ${blockedCount == 1 ? 'app' : 'apps'}',
+                ActionChip(
+                  avatar: const Icon(Icons.label_outline, size: 18),
+                  label: Text(_subject ?? 'Add subject'),
+                  onPressed: _pickSubject,
                 ),
-                onPressed: () => context.push('/apps'),
-              ),
+              ],
             ),
             const SizedBox(height: 12),
           ],

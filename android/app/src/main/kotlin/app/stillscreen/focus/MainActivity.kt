@@ -317,6 +317,11 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
 
+                    "setSessionSubject" -> {
+                        BlockStore.setSessionSubject(this, call.arguments as? String ?: "")
+                        result.success(null)
+                    }
+
                     "setReason" -> {
                         BlockStore.setReason(this, call.arguments as? String ?: "")
                         result.success(null)

@@ -49,6 +49,10 @@ abstract class BlockingEngine {
   /// The short note shown on the pause and block screens.
   Future<void> setReason(String reason);
 
+  /// What the running session is for. Shown on the block screen. Pass an
+  /// empty string for none.
+  Future<void> setSessionSubject(String subject);
+
   /// Sends the exam to the block screens so they can count down to it. With no
   /// arguments it clears the exam.
   Future<void> setExam({String? name, int? year, int? month, int? day});
@@ -176,6 +180,11 @@ class AndroidBlockingEngine implements BlockingEngine {
   }
 
   @override
+  Future<void> setSessionSubject(String subject) async {
+    await _channel.invokeMethod<void>('setSessionSubject', subject);
+  }
+
+  @override
   Future<List<FocusChoice>> focusChosenHistory() async {
     final raw = await _channel.invokeListMethod<Object?>('focusChosenHistory');
     return (raw ?? const <Object?>[])
@@ -294,6 +303,9 @@ class PreviewBlockingEngine implements BlockingEngine {
 
   @override
   Future<void> setReason(String reason) async {}
+
+  @override
+  Future<void> setSessionSubject(String subject) async {}
 
   @override
   Future<List<FocusChoice>> focusChosenHistory() async => const [];

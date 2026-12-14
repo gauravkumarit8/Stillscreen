@@ -1,0 +1,615 @@
+diff --git a/android/app/src/main/kotlin/app/stillscreen/focus/BlockInfo.kt b/android/app/src/main/kotlin/app/stillscreen/focus/BlockInfo.kt
+index 858fffc..0019ec0 100644
+--- a/android/app/src/main/kotlin/app/stillscreen/focus/BlockInfo.kt
++++ b/android/app/src/main/kotlin/app/stillscreen/focus/BlockInfo.kt
+@@ -90,6 +90,7 @@ object BlockInfo {
+     fun topViews(ctx: Context, windDown: Boolean): List<View> {
+         val views = mutableListOf<View>()
+         if (!windDown) {
++            BlockStore.sessionSubjectLine(ctx)?.let { views += line(ctx, it, 16f, WHITE) }
+             BlockStore.sessionProgressLine(ctx)?.let { views += line(ctx, it, 16f, TEAL) }
+             BlockStore.streakLine(ctx)?.let { views += line(ctx, it, 15f, WHITE) }
+         }
+diff --git a/android/app/src/main/kotlin/app/stillscreen/focus/BlockStore.kt b/android/app/src/main/kotlin/app/stillscreen/focus/BlockStore.kt
+index 63d42ee..060c294 100644
+--- a/android/app/src/main/kotlin/app/stillscreen/focus/BlockStore.kt
++++ b/android/app/src/main/kotlin/app/stillscreen/focus/BlockStore.kt
+@@ -28,6 +28,7 @@ object BlockStore {
+     private const val KEY_STREAK_DONE = "streak_goal_done"
+     private const val KEY_STREAK_TO_GO = "streak_minutes_to_goal"
+     private const val KEY_REASON = "reason"
++    private const val KEY_SUBJECT = "session_subject"
+     private const val LEDGER_PREFIX = "mins_"
+     private const val KEY_WD_ENABLED = "wd_enabled"
+     private const val KEY_WD_DAYS = "wd_days"
+@@ -223,6 +224,18 @@ object BlockStore {
+         prefs(ctx).edit().putString(KEY_REASON, reason.trim().take(80)).apply()
+     }
+ 
++    /** What the running session is for, for example "Physics". */
++    fun setSessionSubject(ctx: Context, subject: String) {
++        prefs(ctx).edit().putString(KEY_SUBJECT, subject.trim().take(24)).apply()
++    }
++
++    /** The subject line for the block screen, only while a session runs. */
++    fun sessionSubjectLine(ctx: Context): String? {
++        if (!isSessionActive(ctx)) return null
++        val subject = prefs(ctx).getString(KEY_SUBJECT, "")?.trim().orEmpty()
++        return if (subject.isEmpty()) null else "Working on: $subject"
++    }
++
+     fun reason(ctx: Context): String = prefs(ctx).getString(KEY_REASON, "") ?: ""
+ 
+     /** "12 min focused · 13 min to go", or null when no session is running. */
+diff --git a/android/app/src/main/kotlin/app/stillscreen/focus/MainActivity.kt b/android/app/src/main/kotlin/app/stillscreen/focus/MainActivity.kt
+index d60ce72..4bc386c 100644
+--- a/android/app/src/main/kotlin/app/stillscreen/focus/MainActivity.kt
++++ b/android/app/src/main/kotlin/app/stillscreen/focus/MainActivity.kt
+@@ -317,6 +317,11 @@ class MainActivity : FlutterActivity() {
+                         result.success(null)
+                     }
+ 
++                    "setSessionSubject" -> {
++                        BlockStore.setSessionSubject(this, call.arguments as? String ?: "")
++                        result.success(null)
++                    }
++
+                     "setReason" -> {
+                         BlockStore.setReason(this, call.arguments as? String ?: "")
+                         result.success(null)
+diff --git a/lib/core/blocking/blocking_engine.dart b/lib/core/blocking/blocking_engine.dart
+index 9a8fbdd..b0efa3d 100644
+--- a/lib/core/blocking/blocking_engine.dart
++++ b/lib/core/blocking/blocking_engine.dart
+@@ -49,6 +49,10 @@ abstract class BlockingEngine {
+   /// The short note shown on the pause and block screens.
+   Future<void> setReason(String reason);
+ 
++  /// What the running session is for. Shown on the block screen. Pass an
++  /// empty string for none.
++  Future<void> setSessionSubject(String subject);
++
+   /// Sends the exam to the block screens so they can count down to it. With no
+   /// arguments it clears the exam.
+   Future<void> setExam({String? name, int? year, int? month, int? day});
+@@ -175,6 +179,11 @@ class AndroidBlockingEngine implements BlockingEngine {
+     await _channel.invokeMethod<void>('setReason', reason);
+   }
+ 
++  @override
++  Future<void> setSessionSubject(String subject) async {
++    await _channel.invokeMethod<void>('setSessionSubject', subject);
++  }
++
+   @override
+   Future<List<FocusChoice>> focusChosenHistory() async {
+     final raw = await _channel.invokeListMethod<Object?>('focusChosenHistory');
+@@ -295,6 +304,9 @@ class PreviewBlockingEngine implements BlockingEngine {
+   @override
+   Future<void> setReason(String reason) async {}
+ 
++  @override
++  Future<void> setSessionSubject(String subject) async {}
++
+   @override
+   Future<List<FocusChoice>> focusChosenHistory() async => const [];
+ 
+diff --git a/lib/core/session_log.dart b/lib/core/session_log.dart
+index d9ccdeb..8c071ea 100644
+--- a/lib/core/session_log.dart
++++ b/lib/core/session_log.dart
+@@ -17,22 +17,28 @@ class SessionRecord {
+     required this.start,
+     required this.minutes,
+     required this.completed,
++    this.subject,
+   });
+ 
+   final DateTime start;
+   final int minutes;
+   final bool completed;
+ 
++  /// What the session was for (for example "Physics"), if the user said.
++  final String? subject;
++
+   Map<String, dynamic> toJson() => {
+         's': start.millisecondsSinceEpoch,
+         'm': minutes,
+         'c': completed,
++        if (subject != null) 't': subject,
+       };
+ 
+   factory SessionRecord.fromJson(Map<String, dynamic> j) => SessionRecord(
+         start: DateTime.fromMillisecondsSinceEpoch(j['s'] as int),
+         minutes: j['m'] as int,
+         completed: j['c'] as bool,
++        subject: j['t'] is String ? j['t'] as String : null,
+       );
+ }
+ 
+diff --git a/lib/core/subjects.dart b/lib/core/subjects.dart
+new file mode 100644
+index 0000000..81c0567
+--- /dev/null
++++ b/lib/core/subjects.dart
+@@ -0,0 +1,56 @@
++import 'models.dart';
++import 'session_log.dart';
++
++/// Longest subject name that is kept.
++const maxSubjectLength = 24;
++
++/// The subject chosen for the next session, remembered between sessions.
++const lastSubjectKey = 'last_subject';
++
++/// The subject of the session that is running now.
++const sessionSubjectKey = 'session_subject';
++
++/// Quick picks shown in the subject dialog.
++List<String> suggestedSubjects(UserMode? mode) => mode == UserMode.professional
++    ? const ['Deep work', 'Writing', 'Coding', 'Email', 'Learning']
++    : const ['Maths', 'Physics', 'Chemistry', 'Biology', 'English', 'Revision'];
++
++/// Tidies what the user typed. Returns null when nothing useful is left.
++String? cleanSubject(String? raw) {
++  final text = (raw ?? '').trim().replaceAll(RegExp(r'\s+'), ' ');
++  if (text.isEmpty) return null;
++  if (text.length <= maxSubjectLength) return text;
++  return text.substring(0, maxSubjectLength).trimRight();
++}
++
++class SubjectMinutes {
++  const SubjectMinutes(this.subject, this.minutes);
++
++  final String subject;
++  final int minutes;
++}
++
++/// Minutes per subject over the last [days] days (today included), most time
++/// first. "Physics" and "physics" count as one subject. Sessions without a
++/// subject are left out.
++List<SubjectMinutes> minutesBySubject(
++  List<SessionRecord> log, {
++  required DateTime now,
++  int days = 7,
++}) {
++  final since = DateTime(now.year, now.month, now.day - (days - 1));
++  final names = <String, String>{};
++  final totals = <String, int>{};
++  for (final record in log) {
++    final subject = record.subject;
++    if (subject == null || record.start.isBefore(since)) continue;
++    final key = subject.toLowerCase();
++    names.putIfAbsent(key, () => subject);
++    totals[key] = (totals[key] ?? 0) + record.minutes;
++  }
++  final result = [
++    for (final entry in totals.entries)
++      SubjectMinutes(names[entry.key]!, entry.value),
++  ]..sort((a, b) => b.minutes.compareTo(a.minutes));
++  return result;
++}
+diff --git a/lib/features/home/home_screen.dart b/lib/features/home/home_screen.dart
+index 44a9588..3a06a78 100644
+--- a/lib/features/home/home_screen.dart
++++ b/lib/features/home/home_screen.dart
+@@ -21,7 +21,9 @@ import '../../core/installed_apps.dart';
+ import '../../core/models.dart';
+ import '../../core/pomodoro.dart';
+ import '../../core/prefs.dart';
++import '../../core/subjects.dart';
+ import '../../core/winddown.dart';
++import 'subject_dialog.dart';
+ import '../../core/reminder.dart';
+ import '../../core/reminder_service.dart';
+ import '../../core/session_length.dart';
+@@ -60,12 +62,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
+   Timer? _watch;
+   bool _settling = false;
+   late int _pickedMinutes;
++  String? _subject;
+ 
+   @override
+   void initState() {
+     super.initState();
+     _pickedMinutes =
+         normalizeSessionMinutes(ref.read(sharedPrefsProvider).getInt(_lengthKey));
++    _subject = cleanSubject(ref.read(sharedPrefsProvider).getString(lastSubjectKey));
+     WidgetsBinding.instance.addObserver(this);
+     _refreshPermission();
+     // Make sure the block screens know about an exam saved before this version.
+@@ -182,6 +186,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
+     await prefs.remove(sessionEndKey);
+     await prefs.remove(sessionStartKey);
+     await prefs.remove(sessionStrictKey);
++    await prefs.remove(sessionSubjectKey);
+     await ref.read(blockingEngineProvider).stopSession();
+   }
+ 
+@@ -197,11 +202,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
+     DateTime? finishedStart;
+     try {
+       final start = _sessionStart;
++      final subject =
++          ref.read(sharedPrefsProvider).getString(sessionSubjectKey);
+       await _clearSession();
+       if (start != null) {
+         final minutes = end.difference(start).inMinutes;
+         await ref.read(sessionLogProvider.notifier).add(
+-              SessionRecord(start: start, minutes: minutes, completed: true),
++              SessionRecord(
++                start: start,
++                minutes: minutes,
++                completed: true,
++                subject: subject,
++              ),
+             );
+         finishedMinutes = minutes;
+         finishedStart = start;
+@@ -347,6 +359,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
+     } catch (_) {
+       // The block screen just will not mention the streak.
+     }
++    final subject = cleanSubject(_subject);
++    try {
++      await engine.setSessionSubject(subject ?? '');
++    } catch (_) {
++      // The block screen just will not mention the subject.
++    }
++    if (subject == null) {
++      await prefs.remove(sessionSubjectKey);
++    } else {
++      await prefs.setString(sessionSubjectKey, subject);
++    }
+     await engine.startSession(duration);
+     await prefs.setInt(sessionStartKey, now.millisecondsSinceEpoch);
+     await prefs.setInt(sessionEndKey, now.add(duration).millisecondsSinceEpoch);
+@@ -368,13 +391,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
+     }
+   }
+ 
++  Future<void> _pickSubject() async {
++    final picked = await askSubject(
++      context,
++      suggestions: suggestedSubjects(ref.read(userModeProvider)),
++      current: _subject,
++    );
++    if (picked == null || !mounted) return;
++    final subject = cleanSubject(picked);
++    final prefs = ref.read(sharedPrefsProvider);
++    if (subject == null) {
++      await prefs.remove(lastSubjectKey);
++    } else {
++      await prefs.setString(lastSubjectKey, subject);
++    }
++    if (mounted) setState(() => _subject = subject);
++  }
++
+   Future<void> _end() async {
+     final start = _sessionStart;
++    final subject = ref.read(sharedPrefsProvider).getString(sessionSubjectKey);
+     await _clearSession();
+     if (start != null) {
+       final minutes = DateTime.now().difference(start).inMinutes;
+       await ref.read(sessionLogProvider.notifier).add(
+-            SessionRecord(start: start, minutes: minutes, completed: false),
++            SessionRecord(
++              start: start,
++              minutes: minutes,
++              completed: false,
++              subject: subject,
++            ),
+           );
+     }
+     if (mounted) setState(() {});
+@@ -535,19 +581,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
+           if (!active) ...[
+             // Makes the chosen apps visible before the user starts, so
+             // nobody begins a session without knowing what will be blocked.
+-            Center(
+-              child: ActionChip(
+-                avatar: Icon(
+-                  blockedCount == 0 ? Icons.add : Icons.block,
+-                  size: 18,
++            Wrap(
++              alignment: WrapAlignment.center,
++              spacing: 8,
++              runSpacing: 4,
++              children: [
++                ActionChip(
++                  avatar: Icon(
++                    blockedCount == 0 ? Icons.add : Icons.block,
++                    size: 18,
++                  ),
++                  label: Text(
++                    blockedCount == 0
++                        ? 'Choose apps to block'
++                        : 'Blocking $blockedCount ${blockedCount == 1 ? 'app' : 'apps'}',
++                  ),
++                  onPressed: () => context.push('/apps'),
+                 ),
+-                label: Text(
+-                  blockedCount == 0
+-                      ? 'Choose apps to block'
+-                      : 'Blocking $blockedCount ${blockedCount == 1 ? 'app' : 'apps'}',
++                ActionChip(
++                  avatar: const Icon(Icons.label_outline, size: 18),
++                  label: Text(_subject ?? 'Add subject'),
++                  onPressed: _pickSubject,
+                 ),
+-                onPressed: () => context.push('/apps'),
+-              ),
++              ],
+             ),
+             const SizedBox(height: 12),
+           ],
+diff --git a/lib/features/home/subject_dialog.dart b/lib/features/home/subject_dialog.dart
+new file mode 100644
+index 0000000..84bf13e
+--- /dev/null
++++ b/lib/features/home/subject_dialog.dart
+@@ -0,0 +1,85 @@
++import 'package:flutter/material.dart';
++
++import '../../core/subjects.dart';
++
++/// Asks what the next session is for. Returns the chosen subject, an empty
++/// string for "no subject", or null if the dialog was dismissed.
++Future<String?> askSubject(
++  BuildContext context, {
++  required List<String> suggestions,
++  String? current,
++}) {
++  return showDialog<String>(
++    context: context,
++    builder: (_) => _SubjectDialog(suggestions: suggestions, current: current),
++  );
++}
++
++class _SubjectDialog extends StatefulWidget {
++  const _SubjectDialog({required this.suggestions, this.current});
++
++  final List<String> suggestions;
++  final String? current;
++
++  @override
++  State<_SubjectDialog> createState() => _SubjectDialogState();
++}
++
++class _SubjectDialogState extends State<_SubjectDialog> {
++  late final TextEditingController _controller =
++      TextEditingController(text: widget.current ?? '');
++
++  @override
++  void dispose() {
++    _controller.dispose();
++    super.dispose();
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final typed = cleanSubject(_controller.text);
++    return AlertDialog(
++      scrollable: true,
++      title: const Text('What are you working on?'),
++      content: Column(
++        mainAxisSize: MainAxisSize.min,
++        crossAxisAlignment: CrossAxisAlignment.start,
++        children: [
++          Wrap(
++            spacing: 8,
++            runSpacing: 4,
++            children: [
++              for (final name in widget.suggestions)
++                ChoiceChip(
++                  label: Text(name),
++                  selected: typed?.toLowerCase() == name.toLowerCase(),
++                  onSelected: (_) => setState(() => _controller.text = name),
++                ),
++            ],
++          ),
++          const SizedBox(height: 12),
++          TextField(
++            controller: _controller,
++            maxLength: maxSubjectLength,
++            textCapitalization: TextCapitalization.sentences,
++            decoration: const InputDecoration(
++              hintText: 'Or type your own',
++              border: OutlineInputBorder(),
++            ),
++            onChanged: (_) => setState(() {}),
++          ),
++        ],
++      ),
++      actions: [
++        TextButton(
++          onPressed: () => Navigator.pop(context, ''),
++          child: const Text('No subject'),
++        ),
++        TextButton(
++          onPressed: () => Navigator.pop(context, typed ?? ''),
++          child: const Text('Done'),
++        ),
++      ],
++    );
++  }
++}
+diff --git a/lib/features/stats/stats_screen.dart b/lib/features/stats/stats_screen.dart
+index 84ff725..9e8ece9 100644
+--- a/lib/features/stats/stats_screen.dart
++++ b/lib/features/stats/stats_screen.dart
+@@ -14,10 +14,12 @@ import '../../core/insights.dart';
+ import '../../core/levels.dart';
+ import '../../core/pause.dart';
+ import '../../core/session_log.dart';
++import '../../core/subjects.dart';
+ import '../../core/weekly_recap.dart';
+ import 'add_time_dialog.dart';
+ import 'insight_cards.dart';
+ import 'streak_share_dialog.dart';
++import 'subject_card.dart';
+ 
+ const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+ 
+@@ -43,6 +45,7 @@ class StatsScreen extends ConsumerWidget {
+     final badges = computeAchievements(stats);
+     final unlocked = badges.where((a) => a.unlocked).length;
+     final insights = focusInsights(stats.log);
++    final subjectTotals = minutesBySubject(stats.log, now: DateTime.now());
+ 
+     return Scaffold(
+       appBar: AppBar(
+@@ -173,6 +176,10 @@ class StatsScreen extends ConsumerWidget {
+             InsightsCard(insights: insights),
+             const SizedBox(height: 16),
+           ],
++          if (subjectTotals.isNotEmpty) ...[
++            SubjectCard(totals: subjectTotals),
++            const SizedBox(height: 16),
++          ],
+           const SizedBox(height: 12),
+           ref.watch(pauseSummaryProvider).maybeWhen(
+                 data: (s) => s.shownWeek == 0
+diff --git a/lib/features/stats/subject_card.dart b/lib/features/stats/subject_card.dart
+new file mode 100644
+index 0000000..340f24f
+--- /dev/null
++++ b/lib/features/stats/subject_card.dart
+@@ -0,0 +1,61 @@
++import 'package:flutter/material.dart';
++
++import '../../app/theme.dart';
++import '../../core/share/share_text.dart';
++import '../../core/subjects.dart';
++
++/// Time per subject over the last 7 days. Shows the top five.
++class SubjectCard extends StatelessWidget {
++  const SubjectCard({super.key, required this.totals});
++
++  final List<SubjectMinutes> totals;
++
++  @override
++  Widget build(BuildContext context) {
++    final text = Theme.of(context).textTheme;
++    final shown = totals.take(5).toList();
++    final most = shown.first.minutes;
++    return Container(
++      width: double.infinity,
++      padding: const EdgeInsets.all(16),
++      decoration: BoxDecoration(
++        borderRadius: BorderRadius.circular(12),
++        border: Border.all(color: context.line),
++      ),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.start,
++        children: [
++          Text(
++            'By subject, last 7 days',
++            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
++          ),
++          const SizedBox(height: 12),
++          for (final item in shown) ...[
++            Row(
++              children: [
++                Expanded(
++                  child: Text(
++                    item.subject,
++                    maxLines: 1,
++                    overflow: TextOverflow.ellipsis,
++                  ),
++                ),
++                const SizedBox(width: 8),
++                Text(formatMinutes(item.minutes), style: text.bodySmall),
++              ],
++            ),
++            const SizedBox(height: 4),
++            LinearProgressIndicator(
++              value: most == 0 ? 0 : item.minutes / most,
++              minHeight: 8,
++              color: stillTeal,
++              backgroundColor: context.line,
++              borderRadius: BorderRadius.circular(4),
++            ),
++            const SizedBox(height: 12),
++          ],
++        ],
++      ),
++    );
++  }
++}
+diff --git a/test/subjects_test.dart b/test/subjects_test.dart
+new file mode 100644
+index 0000000..592dfd9
+--- /dev/null
++++ b/test/subjects_test.dart
+@@ -0,0 +1,70 @@
++import 'dart:convert';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:focus/core/models.dart';
++import 'package:focus/core/session_log.dart';
++import 'package:focus/core/subjects.dart';
++
++SessionRecord session(DateTime start, int minutes, String? subject) =>
++    SessionRecord(
++      start: start,
++      minutes: minutes,
++      completed: true,
++      subject: subject,
++    );
++
++void main() {
++  group('cleanSubject', () {
++    test('trims and tidies spaces', () {
++      expect(cleanSubject('  Organic   chemistry '), 'Organic chemistry');
++    });
++    test('empty becomes null', () {
++      expect(cleanSubject('   '), isNull);
++      expect(cleanSubject(null), isNull);
++    });
++    test('long names are shortened', () {
++      final cut = cleanSubject('a' * 40)!;
++      expect(cut.length, maxSubjectLength);
++    });
++  });
++
++  test('suggestions depend on the mode', () {
++    expect(suggestedSubjects(UserMode.student), contains('Physics'));
++    expect(suggestedSubjects(UserMode.professional), contains('Deep work'));
++  });
++
++  group('minutesBySubject', () {
++    final now = DateTime(2026, 12, 12, 20);
++
++    test('adds up, ignores case, sorts by time', () {
++      final log = [
++        session(DateTime(2026, 12, 12, 9), 30, 'Physics'),
++        session(DateTime(2026, 12, 11, 9), 20, 'physics'),
++        session(DateTime(2026, 12, 10, 9), 60, 'Maths'),
++        session(DateTime(2026, 12, 10, 9), 45, null),
++      ];
++      final totals = minutesBySubject(log, now: now);
++      expect(totals.map((t) => t.subject), ['Maths', 'Physics']);
++      expect(totals.map((t) => t.minutes), [60, 50]);
++    });
++
++    test('leaves out sessions older than 7 days', () {
++      final log = [session(DateTime(2026, 12, 1, 9), 60, 'Maths')];
++      expect(minutesBySubject(log, now: now), isEmpty);
++    });
++  });
++
++  group('SessionRecord subject', () {
++    test('survives a save and load', () {
++      final record = session(DateTime(2026, 12, 12, 9), 25, 'Biology');
++      final loaded = decodeSessionLog(jsonEncode([record.toJson()]));
++      expect(loaded.single.subject, 'Biology');
++    });
++    test('old entries without a subject still load', () {
++      final old = {'s': 1700000000000, 'm': 25, 'c': true};
++      final loaded = decodeSessionLog(jsonEncode([old]));
++      expect(loaded.single.subject, isNull);
++      expect(loaded.single.minutes, 25);
++    });
++  });
++}

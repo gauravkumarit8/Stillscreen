@@ -14,10 +14,12 @@ import '../../core/insights.dart';
 import '../../core/levels.dart';
 import '../../core/pause.dart';
 import '../../core/session_log.dart';
+import '../../core/subjects.dart';
 import '../../core/weekly_recap.dart';
 import 'add_time_dialog.dart';
 import 'insight_cards.dart';
 import 'streak_share_dialog.dart';
+import 'subject_card.dart';
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -43,6 +45,7 @@ class StatsScreen extends ConsumerWidget {
     final badges = computeAchievements(stats);
     final unlocked = badges.where((a) => a.unlocked).length;
     final insights = focusInsights(stats.log);
+    final subjectTotals = minutesBySubject(stats.log, now: DateTime.now());
 
     return Scaffold(
       appBar: AppBar(
@@ -171,6 +174,10 @@ class StatsScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           if (insights.hasEnoughData) ...[
             InsightsCard(insights: insights),
+            const SizedBox(height: 16),
+          ],
+          if (subjectTotals.isNotEmpty) ...[
+            SubjectCard(totals: subjectTotals),
             const SizedBox(height: 16),
           ],
           const SizedBox(height: 12),
