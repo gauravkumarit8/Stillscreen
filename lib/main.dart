@@ -6,6 +6,7 @@ import 'app/responsive_frame.dart';
 import 'app/router.dart';
 import 'app/theme.dart';
 import 'core/prefs.dart';
+import 'l10n/l10n.dart';
 import 'core/theme_mode.dart';
 
 Future<void> main() async {
@@ -31,6 +32,8 @@ class StillscreenApp extends ConsumerWidget {
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) =>
           ResponsiveFrame(child: child ?? const SizedBox.shrink()),
     );

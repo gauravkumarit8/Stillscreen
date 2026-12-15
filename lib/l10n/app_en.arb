@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "continueAction": "Continue",
+  "backToFocus": "Back to focus",
+  "onboardingTitle": "How will you use Stillscreen?",
+  "onboardingSubtitle": "We will set up the app for you. You can switch later.",
+  "modeStudentTitle": "Student",
+  "modeStudentTagline": "Study without the scroll.",
+  "modeStudentBenefit1": "Exam countdown and daily streaks",
+  "modeStudentBenefit2": "Focus sessions with strict mode",
+  "modeStudentBenefit3": "Mindful pause before distracting apps",
+  "modeProfessionalTitle": "Working professional",
+  "modeProfessionalTagline": "Protect your deep work.",
+  "modeProfessionalBenefit1": "End-of-day wind-down for work apps",
+  "modeProfessionalBenefit2": "Focus sessions and daily streaks",
+  "modeProfessionalBenefit3": "Mindful pause before distracting apps",
+  "breakTitle": "Break",
+  "breakDone": "Done",
+  "breakOverMessage": "Break over. Ready when you are.",
+  "breakRestMessage": "Stand up, stretch, drink some water."
+}

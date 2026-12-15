@@ -23,6 +23,7 @@ import '../../core/pomodoro.dart';
 import '../../core/prefs.dart';
 import '../../core/subjects.dart';
 import '../../core/winddown.dart';
+import '../../l10n/l10n.dart';
 import 'subject_dialog.dart';
 import '../../core/reminder.dart';
 import '../../core/reminder_service.dart';
@@ -509,7 +510,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text(mode?.tagline ?? '',
+          Text(mode?.taglineOf(context.l10n) ?? '',
               style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           _StreakRow(stats: stats, onTap: () => context.push('/stats')),

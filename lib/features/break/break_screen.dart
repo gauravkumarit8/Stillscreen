@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
 
 /// A plain break timer. It blocks nothing; it is a prompt to stand up and rest.
 class BreakScreen extends StatefulWidget {
@@ -60,7 +61,7 @@ class _BreakScreenState extends State<BreakScreen> {
     final progress = (remaining.inSeconds / total.inSeconds).clamp(0.0, 1.0);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Break')),
+      appBar: AppBar(title: Text(context.l10n.breakTitle)),
       body: LayoutBuilder(
         builder: (context, box) => SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -86,7 +87,7 @@ class _BreakScreenState extends State<BreakScreen> {
                     ),
                   ),
                   Text(
-                    _over ? 'Done' : _format(remaining),
+                    _over ? context.l10n.breakDone : _format(remaining),
                     style: text.displayMedium?.copyWith(fontWeight: FontWeight.w300),
                   ),
                 ],
@@ -95,8 +96,8 @@ class _BreakScreenState extends State<BreakScreen> {
             const SizedBox(height: 24),
             Text(
               _over
-                  ? 'Break over. Ready when you are.'
-                  : 'Stand up, stretch, drink some water.',
+                  ? context.l10n.breakOverMessage
+                  : context.l10n.breakRestMessage,
               style: text.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -105,9 +106,9 @@ class _BreakScreenState extends State<BreakScreen> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: () => context.go('/home'),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 14),
-                  child: Text('Back to focus'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Text(context.l10n.backToFocus),
                 ),
               ),
             ),

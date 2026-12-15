@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme.dart';
 import '../../core/models.dart';
 import '../../core/prefs.dart';
+import '../../l10n/l10n.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -26,6 +27,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -38,11 +40,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('How will you use Stillscreen?',
+                    Text(l10n.onboardingTitle,
                         style: text.headlineMedium
                             ?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
-                    Text('We will set up the app for you. You can switch later.',
+                    Text(l10n.onboardingSubtitle,
                         style: text.bodyLarge),
                     const SizedBox(height: 24),
                     for (final mode in UserMode.values) ...[
@@ -64,9 +66,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _selected == null ? null : _continue,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    child: Text('Continue'),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: Text(l10n.continueAction),
                   ),
                 ),
               ),
@@ -92,6 +94,7 @@ class _ModeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
@@ -108,12 +111,12 @@ class _ModeCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(mode.title,
+            Text(mode.titleOf(l10n),
                 style: text.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
-            Text(mode.tagline, style: text.bodyMedium),
+            Text(mode.taglineOf(l10n), style: text.bodyMedium),
             const SizedBox(height: 12),
-            for (final benefit in mode.benefits)
+            for (final benefit in mode.benefitsOf(l10n))
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
