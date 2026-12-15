@@ -15,7 +15,7 @@ object BlockInfo {
 
     private val TEAL = 0xFF62B5B0.toInt()
     private val WHITE = 0xFFFFFFFF.toInt()
-    private val MUTED = 0x99FFFFFF.toInt()
+    private val MUTED = 0xCCFFFFFF.toInt()
 
     private val tips = listOf(
         "An urge fades in about a minute if you do not feed it.",

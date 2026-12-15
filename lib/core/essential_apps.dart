@@ -28,11 +28,45 @@ const essentialPackages = <String>{
   'com.beemdevelopment.aegis',
   'com.duosecurity.duomobile',
   'com.okta.android.auth',
-  // Maps
+  // Payments and wallets around the world
+  'com.paypal.android.p2pmobile',
+  'com.venmo',
+  'com.squareup.cash',
+  'com.zellepay.zelle',
+  'com.transferwise.android',
+  'com.revolut.revolut',
+  'com.google.android.apps.walletnfcrel',
+  'com.samsung.android.spay',
+  'com.eg.android.AlipayGphone',
+  'com.nu.production',
+  'br.com.intermedium',
+  'com.picpay',
+  'com.mercadopago.wallet',
+  'com.globe.gcash.android',
+  'com.paymaya',
+  'id.dana',
+  'ovo.id',
+  'com.gojek.app',
+  'com.safaricom.mpesa.lifestyle',
+  // Password managers
+  'com.x8bit.bitwarden',
+  'com.onepassword.android',
+  'com.lastpass.lpandroid',
+  // Maps and rides
   'com.google.android.apps.maps',
+  'com.waze',
+  'com.ubercab',
+  'me.lyft.android',
+  'com.grabtaxi.passenger',
+  'ee.mtakso.client',
+  'com.olacabs.customer',
 };
 
-final _essentialLabel = RegExp(r'\b(authenticator|bank|upi|bhim)\b');
+// Words in several languages, so the check also works outside English.
+final _essentialLabel = RegExp(
+  r'\b(authenticator|bank|banco|banque|banca|bankid|upi|bhim|pix|wallet)\b'
+  r'|银行|銀行|은행|ธนาคาร',
+);
 
 /// True for apps the picker should treat with extra care.
 bool isEssentialApp(InstalledApp app) =>

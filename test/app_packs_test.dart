@@ -13,6 +13,16 @@ void main() {
     expect(messagingPack.matches(app('com.whatsapp')), isTrue);
   });
 
+  test('well-known apps from other countries match their pack', () {
+    expect(messagingPack.matches(app('com.tencent.mm')), isTrue);
+    expect(messagingPack.matches(app('jp.naver.line.android')), isTrue);
+    expect(messagingPack.matches(app('com.kakao.talk')), isTrue);
+    expect(socialPack.matches(app('com.vkontakte.android')), isTrue);
+    expect(videoPack.matches(app('tv.danmaku.bili')), isTrue);
+    expect(shoppingPack.matches(app('com.mercadolibre')), isTrue);
+    expect(shoppingPack.matches(app('com.shopee.id')), isTrue);
+  });
+
   test('Android category is used when the package is not listed', () {
     expect(gamesPack.matches(app('com.unknown.game', category: 0)), isTrue);
     expect(socialPack.matches(app('com.unknown.chatter', category: 4)), isTrue);

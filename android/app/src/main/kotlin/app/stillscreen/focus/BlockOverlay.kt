@@ -93,7 +93,7 @@ class BlockOverlay(private val service: AccessibilityService) {
             text = if (windDown) {
                 BlockInfo.scheduledMessage(service, appName)
             } else {
-                "Take a breath.\n$appName is blocked during your focus session."
+                "Take a breath.\n$appName is blocked\nduring your focus session."
             }
             textSize = 22f
             gravity = Gravity.CENTER
@@ -147,7 +147,7 @@ class BlockOverlay(private val service: AccessibilityService) {
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                )
+                ).apply { topMargin = dp(24) }
             )
         }
         return scrollRoot.apply {

@@ -31,7 +31,7 @@ class BlockActivity : Activity() {
             text = if (windDown) {
                 BlockInfo.scheduledMessage(this@BlockActivity, appName)
             } else {
-                "Take a breath.\n$appName is blocked during your focus session."
+                "Take a breath.\n$appName is blocked\nduring your focus session."
             }
             textSize = 22f
             gravity = Gravity.CENTER
@@ -75,7 +75,7 @@ class BlockActivity : Activity() {
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                )
+                ).apply { topMargin = dp(24) }
             )
         }
         // Scrollable, so small screens, big fonts and landscape still reach
