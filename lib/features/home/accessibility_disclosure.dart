@@ -1,31 +1,28 @@
 import 'package:flutter/material.dart';
 
-/// Google Play requires a prominent in-app disclosure, with explicit consent,
-/// before sending someone to enable an Accessibility service. Keep this text in
-/// sync with docs/ACCESSIBILITY_DECLARATION.md and the Play Console form.
-const accessibilityDisclosure =
-    'Stillscreen uses Android\'s Accessibility Service to detect which app is '
-    'currently in front. This lets it show a pause screen over the apps you '
-    'choose to block, during focus sessions and your wind-down hours, and a '
-    'short mindful pause before apps you choose for that feature.\n\n'
-    'Stillscreen does not read what is on your screen, the text you type, or '
-    'your passwords. It does not send this information anywhere.';
+import '../../l10n/l10n.dart';
 
+/// Google Play requires a prominent in-app disclosure, with explicit consent,
+/// before sending someone to enable an Accessibility service. The text lives in
+/// lib/l10n/app_en.arb (accessibilityBody). Keep it in sync with
+/// docs/ACCESSIBILITY_DECLARATION.md and the Play Console form, in every
+/// language.
 Future<bool> confirmAccessibilityDisclosure(BuildContext context) async {
+  final l10n = context.l10n;
   final agreed = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (_) => AlertDialog(
-      title: const Text('Allow Accessibility access?'),
-      content: const SingleChildScrollView(child: Text(accessibilityDisclosure)),
+      title: Text(l10n.accessibilityTitle),
+      content: SingleChildScrollView(child: Text(l10n.accessibilityBody)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Not now'),
+          child: Text(l10n.notNow),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Agree and continue'),
+          child: Text(l10n.agreeAndContinue),
         ),
       ],
     ),

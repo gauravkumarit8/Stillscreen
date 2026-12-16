@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
 
 /// The timer ring. It owns the one-second ticker, so only this small widget
 /// redraws each second, and only while a session is running.
@@ -109,7 +110,9 @@ class _SessionRingState extends State<SessionRing> {
               ),
             ),
             Semantics(
-              label: running ? 'Time left $shown' : 'Session length $shown',
+              label: running
+                  ? context.l10n.ringTimeLeft(shown)
+                  : context.l10n.ringSessionLength(shown),
               excludeSemantics: true,
               child: Text(
                 shown,

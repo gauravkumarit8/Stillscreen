@@ -89,5 +89,90 @@
     }
   },
   "planHintStudent": "Study hours block these apps at your usual time, with no session needed.",
-  "planHintProfessional": "Wind-down pauses work apps after hours, with no session needed."
+  "planHintProfessional": "Wind-down pauses work apps after hours, with no session needed.",
+  "appName": "Stillscreen",
+  "keepBlockingTitle": "Keep blocking on",
+  "gotIt": "Got it",
+  "timerOnlySnack": "Timer only: no apps will be blocked.",
+  "sessionStartedSnack": "Session started. If a chosen app is already open, switch away from it and it will be blocked when you return.",
+  "sessionMaxSnack": "Sessions can be up to 3 hours.",
+  "tooltipYourFocus": "Your focus",
+  "tooltipSettings": "Settings",
+  "minutesShort": "{count} min",
+  "@minutesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesPlus": "+{count} min",
+  "@minutesPlus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationCustom": "Custom",
+  "sessionLockedUntil": "Locked until {time}",
+  "@sessionLockedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEnd": "End session",
+  "sessionStart": "Start focus session",
+  "strictOnNote": "Strict mode is on. Blocking stays on until the timer ends.",
+  "permissionTitle": "Blocking is off",
+  "permissionBody": "Stillscreen uses the Accessibility permission only to see which app is open, so it can show a pause screen for the apps you chose. It does not read what is on your screen.",
+  "permissionTurnOn": "Turn on blocking",
+  "customLengthTitle": "Custom length",
+  "set": "Set",
+  "endEarlyTitle": "End this session early?",
+  "endEarlyBody": "Take a breath first. You can still keep going, and minutes you have already focused still count toward your streak.",
+  "endSessionCountdown": "End session ({seconds})",
+  "@endSessionCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "keepGoing": "Keep going",
+  "blockingStoppedTitle": "Blocking has stopped",
+  "blockingStoppedBody": "Your phone stopped Stillscreen, often because it was swiped away from recent apps. No apps are being blocked right now. Switch Stillscreen off and on in Accessibility settings, then lock it in recent apps.",
+  "openAccessibilitySettings": "Open Accessibility settings",
+  "pauseSuggestTitle": "Try a mindful pause",
+  "pauseSuggestBody": "Before an app you choose opens, Stillscreen can add a short breathing pause, even outside focus sessions. In one field study of a similar pause, daily social media use fell by more than a third.",
+  "setItUp": "Set it up",
+  "notNow": "Not now",
+  "accessibilityTitle": "Allow Accessibility access?",
+  "accessibilityBody": "Stillscreen uses Android's Accessibility Service to detect which app is currently in front. This lets it show a pause screen over the apps you choose to block, during focus sessions and your wind-down hours, and a short mindful pause before apps you choose for that feature.\n\nStillscreen does not read what is on your screen, the text you type, or your passwords. It does not send this information anywhere.",
+  "agreeAndContinue": "Agree and continue",
+  "guardPermissionBody": "Stillscreen cannot block apps until you turn blocking on. You can still run the timer on its own.",
+  "guardStoppedBody": "Android has stopped the blocking service in the background, so no apps would be blocked. Open Accessibility settings, switch Stillscreen off and on again, then start your session. You can still run the timer on its own.",
+  "openSettings": "Open settings",
+  "guardNoAppsTitle": "No apps chosen",
+  "guardNoAppsBody": "Choose the apps to block during your session, or run the timer on its own.",
+  "guardNoAppsFix": "Choose apps",
+  "timerOnly": "Timer only",
+  "ringTimeLeft": "Time left {time}",
+  "@ringTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ringSessionLength": "Session length {time}",
+  "@ringSessionLength": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

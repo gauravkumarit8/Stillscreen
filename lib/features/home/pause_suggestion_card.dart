@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/pause_suggestion.dart';
+import '../../l10n/l10n.dart';
 
 /// Suggests the mindful pause once. It is a short breathing pause before the
 /// apps the person picks, and it works outside focus sessions too.
@@ -25,16 +26,11 @@ class PauseSuggestionCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Try a mindful pause',
+            context.l10n.pauseSuggestTitle,
             style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Before an app you choose opens, Stillscreen can add a short '
-            'breathing pause, even outside focus sessions. In one field study '
-            'of a similar pause, daily social media use fell by more than a '
-            'third.',
-          ),
+          Text(context.l10n.pauseSuggestBody),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -46,11 +42,11 @@ class PauseSuggestionCard extends ConsumerWidget {
                   await notifier.dismiss();
                   if (context.mounted) context.push('/pause');
                 },
-                child: const Text('Set it up'),
+                child: Text(context.l10n.setItUp),
               ),
               TextButton(
                 onPressed: notifier.dismiss,
-                child: const Text('Not now'),
+                child: Text(context.l10n.notNow),
               ),
             ],
           ),

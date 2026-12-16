@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/session_length.dart';
+import '../../l10n/l10n.dart';
 
 /// Lets the user pick any length from 5 to 120 minutes, in steps of 5.
 Future<int?> pickCustomLength(BuildContext context, int initial) {
@@ -26,12 +27,12 @@ class _CustomLengthDialogState extends State<_CustomLengthDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
-      title: const Text('Custom length'),
+      title: Text(context.l10n.customLengthTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '${_value.round()} min',
+            context.l10n.minutesShort(_value.round()),
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           Slider(
@@ -46,11 +47,11 @@ class _CustomLengthDialogState extends State<_CustomLengthDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_value.round()),
-          child: const Text('Set'),
+          child: Text(context.l10n.set),
         ),
       ],
     );

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Soft strict mode: ending early needs a short wait and a confirmation.
 /// Returns true only if the user waited and chose to end the session.
 Future<bool> confirmEndSession(BuildContext context) async {
@@ -49,19 +51,18 @@ class _EndSessionDialogState extends State<_EndSessionDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
-      title: const Text('End this session early?'),
-      content: const Text(
-        'Take a breath first. You can still keep going, and minutes you have '
-        'already focused still count toward your streak.',
-      ),
+      title: Text(context.l10n.endEarlyTitle),
+      content: Text(context.l10n.endEarlyBody),
       actions: [
         TextButton(
           onPressed: _left == 0 ? () => Navigator.of(context).pop(true) : null,
-          child: Text(_left == 0 ? 'End session' : 'End session ($_left)'),
+          child: Text(_left == 0
+              ? context.l10n.sessionEnd
+              : context.l10n.endSessionCountdown(_left)),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Keep going'),
+          child: Text(context.l10n.keepGoing),
         ),
       ],
     );

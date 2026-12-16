@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Shown during a session when the phone has stopped the blocking service, so
 /// nothing is being blocked. It says what happened and how to fix it.
 class BlockingStoppedCard extends StatelessWidget {
@@ -26,22 +28,17 @@ class BlockingStoppedCard extends StatelessWidget {
               Icon(Icons.warning_amber_rounded, color: scheme.error),
               const SizedBox(width: 8),
               Text(
-                'Blocking has stopped',
+                context.l10n.blockingStoppedTitle,
                 style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Your phone stopped Stillscreen, often because it was swiped away '
-            'from recent apps. No apps are being blocked right now. Switch '
-            'Stillscreen off and on in Accessibility settings, then lock it in '
-            'recent apps.',
-          ),
+          Text(context.l10n.blockingStoppedBody),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: onFix,
-            child: const Text('Open Accessibility settings'),
+            child: Text(context.l10n.openAccessibilitySettings),
           ),
         ],
       ),

@@ -147,12 +147,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Keep blocking on'),
+        title: Text(ctx.l10n.keepBlockingTitle),
         content: const SingleChildScrollView(child: Text(sessionTipText)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Got it'),
+            child: Text(ctx.l10n.gotIt),
           ),
         ],
       ),
@@ -332,7 +332,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Timer only: no apps will be blocked.')),
+          SnackBar(content: Text(context.l10n.timerOnlySnack)),
         );
       }
     }
@@ -383,12 +383,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       // Blocking reacts when an app opens, so one that is already on screen
       // needs to be left and reopened first.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Session started. If a chosen app is already open, switch away '
-            'from it and it will be blocked when you return.',
-          ),
-        ),
+        SnackBar(content: Text(context.l10n.sessionStartedSnack)),
       );
       await _maybeShowSessionTip();
     }
@@ -439,7 +434,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final newEnd = end.add(Duration(minutes: minutes));
     if (newEnd.difference(start) > const Duration(minutes: _maxSessionMinutes)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sessions can be up to 3 hours.')),
+        SnackBar(content: Text(context.l10n.sessionMaxSnack)),
       );
       return;
     }
@@ -543,16 +538,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Stillscreen'),
+        title: Text(l10n.appName),
         actions: [
           const DemoMenu(),
           IconButton(
-            tooltip: 'Your focus',
+            tooltip: l10n.tooltipYourFocus,
             icon: const Icon(Icons.bar_chart),
             onPressed: () => context.push('/stats'),
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: l10n.tooltipSettings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push('/settings'),
           ),
@@ -584,13 +579,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             children: [
               for (final m in sessionPresets)
                 ChoiceChip(
-                  label: Text('$m min'),
+                  label: Text(l10n.minutesShort(m)),
                   selected: _pickedMinutes == m,
                   onSelected: active ? null : (_) => _pick(m),
                 ),
               ChoiceChip(
-                label: Text(
-                    isPresetLength(_pickedMinutes) ? 'Custom' : '$_pickedMinutes min'),
+                label: Text(isPresetLength(_pickedMinutes)
+                    ? l10n.durationCustom
+                    : l10n.minutesShort(_pickedMinutes)),
                 selected: !isPresetLength(_pickedMinutes),
                 onSelected: active ? null : (_) => _pickCustom(),
               ),
@@ -635,17 +631,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Text(
                 lockedUntil != null
-                    ? 'Locked until ${TimeOfDay.fromDateTime(lockedUntil).format(context)}'
+                    ? l10n.sessionLockedUntil(
+                        TimeOfDay.fromDateTime(lockedUntil).format(context))
                     : active
-                        ? 'End session'
-                        : 'Start focus session',
+                        ? l10n.sessionEnd
+                        : l10n.sessionStart,
               ),
             ),
           ),
           if (strictActive) ...[
             const SizedBox(height: 8),
-            const Text(
-              'Strict mode is on. Blocking stays on until the timer ends.',
+            Text(
+              l10n.strictOnNote,
               textAlign: TextAlign.center,
             ),
           ],
@@ -656,11 +653,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               children: [
                 TextButton(
                   onPressed: () => _extend(5),
-                  child: const Text('+5 min'),
+                  child: Text(l10n.minutesPlus(5)),
                 ),
                 TextButton(
                   onPressed: () => _extend(10),
-                  child: const Text('+10 min'),
+                  child: Text(l10n.minutesPlus(10)),
                 ),
               ],
             ),
@@ -688,16 +685,13 @@ class _PermissionNotice extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Blocking is off',
-              style: TextStyle(fontWeight: FontWeight.w600)),
+          Text(context.l10n.permissionTitle,
+              style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          const Text(
-            'Stillscreen uses the Accessibility permission only to see which '
-            'app is open, so it can show a pause screen for the apps you '
-            'chose. It does not read what is on your screen.',
-          ),
+          Text(context.l10n.permissionBody),
           const SizedBox(height: 12),
-          OutlinedButton(onPressed: onTap, child: const Text('Turn on blocking')),
+          OutlinedButton(
+              onPressed: onTap, child: Text(context.l10n.permissionTurnOn)),
         ],
       ),
     );
