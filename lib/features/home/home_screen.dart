@@ -32,19 +32,21 @@ import '../../core/session_log.dart';
 import '../../core/start_guard.dart';
 import '../../core/strict.dart';
 import '../battery/battery_guide_card.dart';
-import '../professional/winddown_card.dart';
-import '../student/exam_card.dart';
 import 'accessibility_disclosure.dart';
 import 'custom_length_dialog.dart';
 import 'demo_menu.dart';
 import 'end_session_dialog.dart';
 import 'session_complete_dialog.dart';
-import '../stats/insight_cards.dart';
 import 'blocking_stopped_card.dart';
 import 'pause_suggestion_card.dart';
 import 'review_card.dart';
+import 'plan_card.dart';
 import 'session_ring.dart';
 import 'start_guard_dialogs.dart';
+import 'today_card.dart';
+
+/// Set once the person has read what strict mode does.
+const _strictExplainedKey = 'strict_explained';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -451,6 +453,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (mounted) setState(() {});
   }
 
+  Future<void> _setStrict(bool value) async {
+    final prefs = ref.read(sharedPrefsProvider);
+    if (value && !(prefs.getBool(_strictExplainedKey) ?? false)) {
+      final l10n = context.l10n;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: Text(l10n.strictDialogTitle),
+          content: Text(l10n.strictDialogBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.strictDialogTurnOn),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+      await prefs.setBool(_strictExplainedKey, true);
+    }
+    await ref.read(strictModeProvider.notifier).set(value);
+  }
+
   Future<void> _requestEnd() async {
     final confirmed = await confirmEndSession(context);
     if (confirmed) await _end();
@@ -458,7 +488,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final mode = ref.watch(userModeProvider);
     final stats = FocusStats(
       ref.watch(sessionLogProvider),
@@ -489,6 +518,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final strictActive = active &&
         (ref.read(sharedPrefsProvider).getBool(sessionStrictKey) ?? false);
     final lockedUntil = strictActive ? end : null;
+    final l10n = context.l10n;
+
+    final batteryDone = ref.watch(batteryGuideDoneProvider);
+    final reviewVisible = ref.watch(reviewCardVisibleProvider);
+    final pauseSuggestionVisible = ref.watch(pauseSuggestionVisibleProvider);
+    // Only one alert at a time, the most urgent first.
+    final Widget? alert;
+    if (active && _permissionGranted && !_serviceRunning) {
+      alert = BlockingStoppedCard(
+        onFix: () => ref.read(blockingEngineProvider).openPermissionSettings(),
+      );
+    } else if (!_permissionGranted) {
+      alert = _PermissionNotice(onTap: _turnOnBlocking);
+    } else if (!batteryDone) {
+      alert = const BatteryGuideCard();
+    } else if (!active && reviewVisible) {
+      alert = const ReviewCard();
+    } else if (!active && pauseSuggestionVisible) {
+      alert = const PauseSuggestionCard();
+    } else {
+      alert = null;
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -510,48 +561,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text(mode?.taglineOf(context.l10n) ?? '',
-              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 12),
-          _StreakRow(stats: stats, onTap: () => context.push('/stats')),
-          const SizedBox(height: 8),
-          LevelRow(
-            level: levelFor(stats.totalMinutes),
+          TodayCard(
+            stats: stats,
+            exam: mode == UserMode.student ? ref.watch(examProvider) : null,
             onTap: () => context.push('/stats'),
           ),
           const SizedBox(height: 12),
-          if (mode == UserMode.student) ...[
-            const ExamCard(),
-            const SizedBox(height: 16),
-          ],
-          if (mode == UserMode.professional || mode == UserMode.student) ...[
-            const WindDownCard(),
-            const SizedBox(height: 16),
-          ],
-          if (active && _permissionGranted && !_serviceRunning) ...[
-            BlockingStoppedCard(
-              onFix: () => ref.read(blockingEngineProvider).openPermissionSettings(),
-            ),
-            const SizedBox(height: 16),
-          ],
-          if (!_permissionGranted) ...[
-            _PermissionNotice(onTap: _turnOnBlocking),
-            const SizedBox(height: 24),
-          ],
-          if (_permissionGranted && !ref.watch(batteryGuideDoneProvider)) ...[
-            const BatteryGuideCard(),
-            const SizedBox(height: 16),
-          ],
-          if (!active && _permissionGranted && ref.watch(reviewCardVisibleProvider)) ...[
-            const ReviewCard(),
-            const SizedBox(height: 16),
-          ],
-          if (!active &&
-              _permissionGranted &&
-              !ref.watch(reviewCardVisibleProvider) &&
-              ref.watch(pauseSuggestionVisibleProvider)) ...[
-            const PauseSuggestionCard(),
-            const SizedBox(height: 16),
+          if (alert != null) ...[
+            alert,
+            const SizedBox(height: 12),
           ],
           SessionRing(
             start: start,
@@ -559,7 +577,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             idle: Duration(minutes: _pickedMinutes),
             onFinished: _settleIfFinished,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 8,
@@ -578,36 +596,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
             ],
           ),
-          const SizedBox(height: 24),
-          if (!active) ...[
-            // Makes the chosen apps visible before the user starts, so
-            // nobody begins a session without knowing what will be blocked.
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                ActionChip(
-                  avatar: Icon(
-                    blockedCount == 0 ? Icons.add : Icons.block,
-                    size: 18,
-                  ),
-                  label: Text(
-                    blockedCount == 0
-                        ? 'Choose apps to block'
-                        : 'Blocking $blockedCount ${blockedCount == 1 ? 'app' : 'apps'}',
-                  ),
-                  onPressed: () => context.push('/apps'),
+          const SizedBox(height: 16),
+          // The apps, the subject and strict mode, all next to the Start button.
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              ActionChip(
+                avatar: Icon(
+                  blockedCount == 0 ? Icons.add : Icons.block,
+                  size: 18,
                 ),
-                ActionChip(
-                  avatar: const Icon(Icons.label_outline, size: 18),
-                  label: Text(_subject ?? 'Add subject'),
-                  onPressed: _pickSubject,
+                label: Text(
+                  blockedCount == 0
+                      ? l10n.chipChooseApps
+                      : l10n.chipBlocking(blockedCount),
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
+                onPressed: active ? null : () => context.push('/apps'),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.label_outline, size: 18),
+                label: Text(_subject ?? l10n.chipAddSubject),
+                onPressed: active ? null : _pickSubject,
+              ),
+              FilterChip(
+                avatar: const Icon(Icons.lock_outline, size: 18),
+                label: Text(l10n.chipStrict),
+                selected: active ? strictActive : strictOn,
+                onSelected: active ? null : _setStrict,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           FilledButton(
             onPressed: active ? (strictActive ? null : _requestEnd) : _start,
             child: Padding(
@@ -645,127 +666,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
           ],
           const SizedBox(height: 16),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Apps to block'),
-            subtitle: Text(blockedCount == 0
-                ? 'None chosen yet'
-                : '$blockedCount chosen'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/apps'),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Strict mode'),
-            subtitle: const Text(
-              'Lock each session so it cannot be ended early. '
-              'Sessions are capped at 2 hours.',
-            ),
-            value: strictOn,
-            onChanged: active
-                ? null
-                : (v) => ref.read(strictModeProvider.notifier).set(v),
-          ),
+          PlanCard(mode: mode),
         ],
-      ),
-    );
-  }
-}
-
-class _StreakRow extends StatelessWidget {
-  const _StreakRow({required this.stats, required this.onTap});
-  final FocusStats stats;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final streak = stats.currentStreak;
-    final goal = stats.todayGoal;
-    final reached = stats.todayMinutes >= goal;
-    final label = streak == 0
-        ? 'Start your streak'
-        : streak == 1
-            ? '1 day streak'
-            : '$streak day streak';
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: context.line),
-        ),
-        child: Column(
-          children: [
-            LayoutBuilder(
-              builder: (context, box) => Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.local_fire_department_outlined,
-                    color: streak > 0 ? stillTeal : context.line,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            label,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        if (stats.freezes > 0) ...[
-                          const SizedBox(width: 10),
-                          Tooltip(
-                            message: 'Rest days saved: ${stats.freezes}',
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.ac_unit,
-                                    size: 16, color: stillTeal),
-                                const SizedBox(width: 2),
-                                Text('${stats.freezes}'),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Never takes more than about half the row, so a large
-                  // font wraps this text instead of overflowing.
-                  ConstrainedBox(
-                    constraints:
-                        BoxConstraints(maxWidth: box.maxWidth * 0.5),
-                    child: Text(
-                      reached
-                          ? 'Goal reached'
-                          : '${stats.todayMinutes} of $goal min today',
-                      textAlign: TextAlign.end,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            LinearProgressIndicator(
-              value: (stats.todayMinutes / goal).clamp(0.0, 1.0),
-              minHeight: 6,
-              color: stillTeal,
-              backgroundColor: context.line,
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ],
-        ),
       ),
     );
   }

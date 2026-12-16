@@ -17,5 +17,77 @@
   "breakTitle": "Break",
   "breakDone": "Done",
   "breakOverMessage": "Break over. Ready when you are.",
-  "breakRestMessage": "Stand up, stretch, drink some water."
+  "breakRestMessage": "Stand up, stretch, drink some water.",
+  "todayStartStreak": "Start your streak",
+  "todayStreak": "{count}-day streak",
+  "@todayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayMinutesOfGoal": "{minutes} of {goal} min today",
+  "@todayMinutesOfGoal": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "todayGoalReached": "Goal reached",
+  "todayRestDays": "Rest days saved: {count}",
+  "@todayRestDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayExamToday": "Exam day is today",
+  "todayExamTomorrow": "Exam tomorrow",
+  "todayExamDays": "{days} days to {name}",
+  "@todayExamDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chipChooseApps": "Choose apps to block",
+  "chipBlocking": "{count, plural, =1{Blocking 1 app} other{Blocking {count} apps}}",
+  "@chipBlocking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chipAddSubject": "Add subject",
+  "chipStrict": "Strict",
+  "strictDialogTitle": "About strict mode",
+  "strictDialogBody": "Strict mode locks each session so it can't be ended early, and blocking stays on until the timer ends. Sessions are capped at 2 hours.",
+  "strictDialogTurnOn": "Turn on",
+  "cancel": "Cancel",
+  "planTitle": "Plan",
+  "planCardStudent": "Exam, study hours, apps",
+  "planCardProfessional": "Wind-down, apps",
+  "planAppsTitle": "Apps to block",
+  "planAppsNone": "None chosen yet",
+  "planAppsCount": "{count} chosen",
+  "@planAppsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planHintStudent": "Study hours block these apps at your usual time, with no session needed.",
+  "planHintProfessional": "Wind-down pauses work apps after hours, with no session needed."
 }
