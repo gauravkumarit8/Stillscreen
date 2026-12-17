@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../core/achievements.dart';
 import '../../core/levels.dart';
 import '../../core/pomodoro.dart';
+import '../../l10n/l10n.dart';
 
 enum CompleteChoice { done, again, breakTime }
 
@@ -25,28 +26,26 @@ Future<CompleteChoice> showSessionComplete(
     builder: (ctx) {
       final text = Theme.of(ctx).textTheme;
       final progress = (todayMinutes / goal).clamp(0.0, 1.0);
-      final streakText = streak == 0
-          ? 'A good start'
-          : streak == 1
-              ? '1 day streak'
-              : '$streak day streak';
+      final l10n = ctx.l10n;
+      final streakText =
+          streak == 0 ? l10n.completeGoodStart : l10n.completeStreak(streak);
 
       return AlertDialog(
-        title: const Text('Session complete'),
+        title: Text(l10n.completeTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$minutes minutes focused',
+                l10n.completeMinutesFocused(minutes),
                 style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 4),
               if (round != null) ...[
                 Text(
                   round.isLastOfCycle
-                      ? '${round.label}. Cycle complete, time for a longer break.'
+                      ? l10n.completeCycleDone(round.label)
                       : round.label,
                   style: text.titleSmall?.copyWith(color: stillTeal),
                 ),
@@ -63,8 +62,8 @@ Future<CompleteChoice> showSessionComplete(
               ),
               const SizedBox(height: 6),
               Text(todayMinutes >= goal
-                  ? 'Daily goal reached'
-                  : '$todayMinutes of $goal min today'),
+                  ? l10n.completeGoalReached
+                  : l10n.todayMinutesOfGoal(todayMinutes, goal)),
               if (levelUp != null) ...[
                 const SizedBox(height: 16),
                 Container(
@@ -83,11 +82,11 @@ Future<CompleteChoice> showSessionComplete(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Level up!',
+                              l10n.levelUpTitle,
                               style: text.titleSmall
                                   ?.copyWith(fontWeight: FontWeight.w600),
                             ),
-                            Text('You are now ${levelUp.label}'),
+                            Text(l10n.levelUpNow(levelUp.label)),
                           ],
                         ),
                       ),
@@ -98,7 +97,7 @@ Future<CompleteChoice> showSessionComplete(
               if (badges.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
-                  badges.length == 1 ? 'New badge' : 'New badges',
+                  l10n.newBadges(badges.length),
                   style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 6),
@@ -122,15 +121,16 @@ Future<CompleteChoice> showSessionComplete(
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(CompleteChoice.done),
-            child: const Text('Done'),
+            child: Text(l10n.done),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(CompleteChoice.breakTime),
-            child: Text('${round?.breakMinutes ?? shortBreakMinutes} min break'),
+            child: Text(
+                l10n.completeBreak(round?.breakMinutes ?? shortBreakMinutes)),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(CompleteChoice.again),
-            child: const Text('Another session'),
+            child: Text(l10n.anotherSession),
           ),
         ],
       );

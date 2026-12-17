@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/app_config.dart';
 import '../../core/review_prompt.dart';
 import '../../core/support_service.dart';
+import '../../l10n/l10n.dart';
 
 /// Asks once in a while for a rating on Google Play. Everyone sees the same
 /// three choices, and none of them is a reward or a condition.
@@ -14,6 +15,7 @@ class ReviewCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final notifier = ref.read(reviewPromptProvider.notifier);
 
     Future<void> rate() async {
@@ -22,7 +24,7 @@ class ReviewCard extends ConsumerWidget {
         await notifier.markDone();
       } else if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open Google Play.')),
+          SnackBar(content: Text(l10n.reviewCouldNotOpen)),
         );
       }
     }
@@ -44,9 +46,7 @@ class ReviewCard extends ConsumerWidget {
         await notifier.snooze();
       } else if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No email app found. You can write to $feedbackEmail.'),
-          ),
+          SnackBar(content: Text(l10n.reviewNoEmail(feedbackEmail))),
         );
       }
     }
@@ -61,24 +61,20 @@ class ReviewCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Help others find Stillscreen',
+            l10n.reviewTitle,
             style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
-          Text(
-            'A rating on Google Play helps other people find a focus app. '
-            'It takes about ten seconds.',
-            style: text.bodyMedium,
-          ),
+          Text(l10n.reviewBody, style: text.bodyMedium),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              FilledButton(onPressed: rate, child: const Text('Rate on Play')),
-              TextButton(onPressed: notifier.snooze, child: const Text('Not now')),
-              TextButton(onPressed: tellMe, child: const Text('Something wrong?')),
+              FilledButton(onPressed: rate, child: Text(l10n.reviewRate)),
+              TextButton(onPressed: notifier.snooze, child: Text(l10n.notNow)),
+              TextButton(onPressed: tellMe, child: Text(l10n.reviewSomethingWrong)),
             ],
           ),
         ],

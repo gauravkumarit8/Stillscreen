@@ -174,5 +174,123 @@
         "type": "String"
       }
     }
-  }
+  },
+  "completeTitle": "Session complete",
+  "completeGoodStart": "A good start",
+  "completeStreak": "{count, plural, =1{1 day streak} other{{count} day streak}}",
+  "@completeStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completeMinutesFocused": "{count, plural, =1{1 minute focused} other{{count} minutes focused}}",
+  "@completeMinutesFocused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completeCycleDone": "{label}. Cycle complete, time for a longer break.",
+  "@completeCycleDone": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "completeGoalReached": "Daily goal reached",
+  "levelUpTitle": "Level up!",
+  "levelUpNow": "You are now {level}",
+  "@levelUpNow": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "newBadges": "{count, plural, =1{New badge} other{New badges}}",
+  "@newBadges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "done": "Done",
+  "completeBreak": "{count} min break",
+  "@completeBreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anotherSession": "Another session",
+  "reviewTitle": "Help others find Stillscreen",
+  "reviewBody": "A rating on Google Play helps other people find a focus app. It takes about ten seconds.",
+  "reviewRate": "Rate on Play",
+  "reviewSomethingWrong": "Something wrong?",
+  "reviewCouldNotOpen": "Could not open Google Play.",
+  "reviewNoEmail": "No email app found. You can write to {email}.",
+  "@reviewNoEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectTitle": "What are you working on?",
+  "subjectHint": "Or type your own",
+  "subjectNone": "No subject",
+  "appsTitleStudyHours": "Apps to block in study hours",
+  "appsTitleWorkPause": "Work apps to pause",
+  "appsTitlePause": "Apps to pause",
+  "appsRefresh": "Refresh app list",
+  "appsLoadError": "Could not load your apps. Tap refresh to try again.",
+  "appsSearchHint": "Search apps",
+  "appsSuggested": "Suggested distractions",
+  "appsAllOther": "All other apps",
+  "appsSkippedEssential": "{count, plural, =1{Skipped 1 payment, banking or authenticator app. Tick it yourself if you want it blocked.} other{Skipped {count} payment, banking or authenticator apps. Tick them yourself if you want them blocked.}}",
+  "@appsSkippedEssential": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appsSelectAll": "Select all",
+  "appsSelectAllMatching": "Select all matching \"{query}\"",
+  "@appsSelectAllMatching": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "appsSelectedCount": "{selected} of {total} selected",
+  "@appsSelectedCount": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "appsNoMatch": "No apps match your search.",
+  "appsBlockTitle": "Block {app}?",
+  "@appsBlockTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsBlockBody": "This looks like a payment, banking or authenticator app. You might need it for a payment or a login code while blocking is on.",
+  "appsKeepAvailable": "Keep it available",
+  "appsBlockAnyway": "Block anyway"
 }

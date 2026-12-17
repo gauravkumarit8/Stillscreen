@@ -9,16 +9,19 @@ import '../../core/models.dart';
 import '../../core/pause.dart';
 import '../../core/prefs.dart';
 import '../../core/winddown.dart';
+import '../../l10n/l10n.dart';
 import 'app_icon.dart';
 
 /// Which list of apps the picker edits.
 enum AppListKind { focus, windDown, pause }
 
-String _titleFor(AppListKind kind, {bool student = false}) => switch (kind) {
-      AppListKind.focus => 'Apps to block',
+String _titleFor(AppLocalizations l10n, AppListKind kind,
+        {bool student = false}) =>
+    switch (kind) {
+      AppListKind.focus => l10n.planAppsTitle,
       AppListKind.windDown =>
-        student ? 'Apps to block in study hours' : 'Work apps to pause',
-      AppListKind.pause => 'Apps to pause',
+        student ? l10n.appsTitleStudyHours : l10n.appsTitleWorkPause,
+      AppListKind.pause => l10n.appsTitlePause,
     };
 
 List<AppPack> _packsFor(AppListKind kind, {bool student = false}) =>
@@ -87,12 +90,13 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_titleFor(
+          context.l10n,
           widget.kind,
           student: ref.watch(userModeProvider) == UserMode.student,
         )),
         actions: [
           IconButton(
-            tooltip: 'Refresh app list',
+            tooltip: context.l10n.appsRefresh,
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(installedAppsProvider),
           ),
@@ -100,10 +104,10 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
       ),
       body: apps.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(
+        error: (_, __) => Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('Could not load your apps. Tap refresh to try again.'),
+            padding: const EdgeInsets.all(24),
+            child: Text(context.l10n.appsLoadError),
           ),
         ),
         data: _buildList,
@@ -112,6 +116,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
   }
 
   Widget _buildList(List<InstalledApp> all) {
+    final l10n = context.l10n;
     final selected = ref.watch(_sourceFor(widget.kind));
     final query = _query.trim().toLowerCase();
     final student = ref.watch(userModeProvider) == UserMode.student;
@@ -155,9 +160,9 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
     final suggestedPackages = suggested.map((a) => a.package).toSet();
     final rows = <Object>[
       if (suggested.isNotEmpty) ...[
-        'Suggested distractions',
+        l10n.appsSuggested,
         ...suggested,
-        'All other apps',
+        l10n.appsAllOther,
         ...visible.where((a) => !suggestedPackages.contains(a.package)),
       ] else
         ...visible,
@@ -170,7 +175,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
           child: TextField(
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search),
-              hintText: 'Search apps',
+              hintText: l10n.appsSearchHint,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               contentPadding: const EdgeInsets.symmetric(vertical: 0),
             ),
@@ -210,24 +215,21 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
                   if (isFocus && !allSelected && skipped > 0) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(
-                          'Skipped $skipped payment, banking or authenticator '
-                          '${skipped == 1 ? 'app' : 'apps'}. Tick them '
-                          'yourself if you want them blocked.',
-                        ),
+                        content: Text(l10n.appsSkippedEssential(skipped)),
                       ),
                     );
                   }
                 },
           title: Text(query.isEmpty
-              ? 'Select all'
-              : 'Select all matching "${_query.trim()}"'),
-          subtitle: Text('$selectedVisible of ${selectable.length} selected'),
+              ? l10n.appsSelectAll
+              : l10n.appsSelectAllMatching(_query.trim())),
+          subtitle:
+              Text(l10n.appsSelectedCount(selectedVisible, selectable.length)),
         ),
         const Divider(height: 1),
         Expanded(
           child: visible.isEmpty
-              ? const Center(child: Text('No apps match your search.'))
+              ? Center(child: Text(l10n.appsNoMatch))
               : ListView.builder(
                   itemCount: rows.length,
                   itemBuilder: (_, i) {
@@ -285,20 +287,16 @@ class _AppTile extends ConsumerWidget {
             context: context,
             builder: (context) => AlertDialog(
               scrollable: true,
-              title: Text('Block ${app.label}?'),
-              content: const Text(
-                'This looks like a payment, banking or authenticator app. '
-                'You might need it for a payment or a login code while '
-                'blocking is on.',
-              ),
+              title: Text(context.l10n.appsBlockTitle(app.label)),
+              content: Text(context.l10n.appsBlockBody),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Keep it available'),
+                  child: Text(context.l10n.appsKeepAvailable),
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Block anyway'),
+                  child: Text(context.l10n.appsBlockAnyway),
                 ),
               ],
             ),

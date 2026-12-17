@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/subjects.dart';
+import '../../l10n/l10n.dart';
 
 /// Asks what the next session is for. Returns the chosen subject, an empty
 /// string for "no subject", or null if the dialog was dismissed.
@@ -40,7 +41,7 @@ class _SubjectDialogState extends State<_SubjectDialog> {
     final typed = cleanSubject(_controller.text);
     return AlertDialog(
       scrollable: true,
-      title: const Text('What are you working on?'),
+      title: Text(context.l10n.subjectTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,9 +63,9 @@ class _SubjectDialogState extends State<_SubjectDialog> {
             controller: _controller,
             maxLength: maxSubjectLength,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              hintText: 'Or type your own',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              hintText: context.l10n.subjectHint,
+              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -73,11 +74,11 @@ class _SubjectDialogState extends State<_SubjectDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, ''),
-          child: const Text('No subject'),
+          child: Text(context.l10n.subjectNone),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, typed ?? ''),
-          child: const Text('Done'),
+          child: Text(context.l10n.done),
         ),
       ],
     );
