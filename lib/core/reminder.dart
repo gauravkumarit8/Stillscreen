@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n.dart';
 import 'goal.dart';
 import 'models.dart';
 import 'prefs.dart';
@@ -76,7 +77,7 @@ class ReminderNotifier extends Notifier<ReminderConfig> {
   }
 
   Future<void> _push() async {
-    final (title, body) = reminderTextFor(ref.read(userModeProvider));
+    final (title, body) = reminderTextOf(currentL10n(), ref.read(userModeProvider));
     await ref.read(reminderServiceProvider).configure(
           enabled: state.enabled,
           minuteOfDay: state.minuteOfDay,

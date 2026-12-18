@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/widgets.dart';
 
 import '../core/achievements.dart';
@@ -179,3 +181,47 @@ List<String> suggestedSubjectsOf(AppLocalizations l10n, UserMode? mode) =>
             l10n.subjectEnglish,
             l10n.subjectRevision,
           ];
+
+/// The texts in the phone's language, for code that has no [BuildContext]
+/// (for example the reminder notification). Falls back to English when the
+/// phone's language is not one of the supported ones.
+AppLocalizations currentL10n() => lookupAppLocalizations(
+      basicLocaleListResolution(
+        PlatformDispatcher.instance.locales,
+        AppLocalizations.supportedLocales,
+      ),
+    );
+
+/// Notification wording for each mode.
+(String, String) reminderTextOf(AppLocalizations l10n, UserMode? mode) =>
+    switch (mode) {
+      UserMode.professional => (
+          l10n.reminderProfessionalTitle,
+          l10n.reminderProfessionalBody,
+        ),
+      _ => (l10n.reminderStudentTitle, l10n.reminderStudentBody),
+    };
+
+/// The message for "Challenge a friend". Plain text, so it works in any chat
+/// app, and it carries the store link when one is set.
+String challengeTextOf(
+  AppLocalizations l10n, {
+  int streak = 0,
+  String link = '',
+}) {
+  final body = streak > 0 ? l10n.challengeStreakText(streak) : l10n.challengeText;
+  return link.isEmpty ? body : '$body\n$link';
+}
+
+/// The text that travels with the shared streak image.
+String shareCaptionOf(
+  AppLocalizations l10n, {
+  required int streak,
+  required int totalMinutes,
+  String link = '',
+}) {
+  final base = streak > 0
+      ? l10n.shareCaptionStreak(streak)
+      : l10n.shareCaptionTotal(durationText(l10n, totalMinutes));
+  return link.isEmpty ? base : '$base\n$link';
+}

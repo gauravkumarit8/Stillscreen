@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_config.dart';
 import '../../core/session_log.dart';
 import '../../core/share/share_service.dart';
-import '../../core/share/share_text.dart';
+import '../../l10n/l10n.dart';
 import 'streak_share_card.dart';
 
 Future<void> showStreakShareDialog(BuildContext context, FocusStats stats) {
@@ -35,13 +35,15 @@ class _StreakShareDialogState extends ConsumerState<_StreakShareDialog> {
       .fold(0, (sum, day) => sum + widget.stats.minutesOn(day));
 
   Future<void> _share() async {
+    final l10n = context.l10n;
     setState(() => _busy = true);
     try {
       final boundary = _boundaryKey.currentContext!.findRenderObject()
           as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 4);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      final caption = shareCaption(
+      final caption = shareCaptionOf(
+        l10n,
         streak: widget.stats.currentStreak,
         totalMinutes: widget.stats.totalMinutes,
         link: storeLink,
@@ -55,8 +57,8 @@ class _StreakShareDialogState extends ConsumerState<_StreakShareDialog> {
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(e is UnsupportedError
-            ? 'Sharing works on Android only.'
-            : 'Could not share. Please try again.'),
+            ? l10n.shareErrorUnsupported
+            : l10n.shareErrorGeneric),
       ));
     }
   }

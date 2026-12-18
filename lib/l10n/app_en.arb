@@ -497,5 +497,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "reminderStudentTitle": "Time to focus",
+  "reminderStudentBody": "A short session keeps your streak going.",
+  "reminderProfessionalTitle": "Time for a focus block",
+  "reminderProfessionalBody": "Protect your deep work with a short session.",
+  "challengeStreakText": "I'm on a {count}-day focus streak with Stillscreen. Think you can beat it? Take the 7-day focus challenge with me. It blocks distracting apps while you study, and it is free with no ads.",
+  "@challengeStreakText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeText": "I'm trying to focus better with Stillscreen. Take the 7-day focus challenge with me. It blocks distracting apps while you study, and it is free with no ads.",
+  "shareCaptionStreak": "I'm on a {count}-day focus streak with Stillscreen.",
+  "@shareCaptionStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareCaptionTotal": "I've focused for {time} with Stillscreen.",
+  "@shareCaptionTotal": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shareErrorUnsupported": "Sharing works on Android only.",
+  "shareErrorGeneric": "Could not share. Please try again.",
+  "shareMenuFailed": "Could not open the share menu."
 }
