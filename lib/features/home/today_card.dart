@@ -97,7 +97,7 @@ class TodayCard extends StatelessWidget {
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: box.maxWidth * 0.45),
                     child: Text(
-                      level.label,
+                      level.labelOf(l10n),
                       textAlign: TextAlign.end,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

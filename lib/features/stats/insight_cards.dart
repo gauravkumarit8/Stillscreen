@@ -4,82 +4,13 @@ import '../../app/theme.dart';
 import '../../core/insights.dart';
 import '../../core/levels.dart';
 import '../../core/weekly_recap.dart';
-
-String _minutesText(int minutes) {
-  if (minutes < 60) return '$minutes min';
-  final rest = minutes % 60;
-  return rest == 0 ? '${minutes ~/ 60} h' : '${minutes ~/ 60} h $rest min';
-}
-
-String _toNext(FocusLevel level) => level.isTop
-    ? 'Top level reached'
-    : '${_minutesText(level.minutesToNext ?? 0)} to ${level.nextName}';
+import '../../l10n/l10n.dart';
 
 BoxDecoration _frame(BuildContext context, {bool highlight = false}) =>
     BoxDecoration(
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: highlight ? stillTeal : context.line),
     );
-
-/// A compact level line for the home screen.
-class LevelRow extends StatelessWidget {
-  const LevelRow({super.key, required this.level, required this.onTap});
-
-  final FocusLevel level;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        decoration: _frame(context),
-        child: Column(
-          children: [
-            LayoutBuilder(
-              builder: (context, box) => Row(
-                children: [
-                  const Icon(Icons.spa_outlined, color: stillTeal, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      level.label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ConstrainedBox(
-                    constraints:
-                        BoxConstraints(maxWidth: box.maxWidth * 0.5),
-                    child: Text(
-                      _toNext(level),
-                      textAlign: TextAlign.end,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: level.progress,
-              minHeight: 5,
-              color: stillTeal,
-              backgroundColor: context.line,
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// The fuller level card for the stats screen, with a dot for every level.
 class LevelCard extends StatelessWidget {
@@ -89,6 +20,7 @@ class LevelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(16),
@@ -104,10 +36,10 @@ class LevelCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Focus level',
+                    Text(l10n.levelCardTitle,
                         style: text.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w600)),
-                    Text(level.label),
+                    Text(level.labelOf(l10n)),
                   ],
                 ),
               ),
@@ -122,7 +54,7 @@ class LevelCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
           ),
           const SizedBox(height: 6),
-          Text(_toNext(level), style: text.bodySmall),
+          Text(level.toNextOf(l10n), style: text.bodySmall),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -159,8 +91,9 @@ class RecapCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final bestDay = bestDayLine(recap);
+    final bestDay = bestDayLineOf(l10n, recap);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -172,21 +105,18 @@ class RecapCard extends StatelessWidget {
             children: [
               const Icon(Icons.calendar_view_week_outlined, color: stillTeal),
               const SizedBox(width: 12),
-              Text('This week',
+              Text(l10n.recapThisWeek,
                   style:
                       text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 8),
-          Text(recapHeadline(recap)),
+          Text(recapHeadlineOf(l10n, recap)),
           if (recap.sessions > 0 || bestDay != null) ...[
             const SizedBox(height: 8),
             Text(
               [
-                if (recap.sessions > 0)
-                  recap.sessions == 1
-                      ? '1 session'
-                      : '${recap.sessions} sessions',
+                if (recap.sessions > 0) l10n.recapSessions(recap.sessions),
                 if (bestDay != null) bestDay,
               ].join('  \u00B7  '),
               style: text.bodySmall,
@@ -195,9 +125,7 @@ class RecapCard extends StatelessWidget {
           if (urgesResisted > 0) ...[
             const SizedBox(height: 8),
             Text(
-              urgesResisted == 1
-                  ? 'You chose focus once when an app pulled at you.'
-                  : 'You chose focus $urgesResisted times when an app pulled at you.',
+              l10n.recapUrges(urgesResisted),
               style: text.bodySmall,
             ),
           ],
@@ -215,6 +143,7 @@ class InsightsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final part = insights.bestPart;
     return Container(
@@ -230,14 +159,14 @@ class InsightsCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Your pattern',
+                Text(l10n.insightsTitle,
                     style:
                         text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 if (part != null)
-                  Text('You focus most in the ${dayPartName(part)}.'),
-                Text('Your average session is '
-                    '${_minutesText(insights.averageMinutes)}.'),
+                  Text(l10n.insightsBestPart(dayPartNameOf(l10n, part))),
+                Text(l10n.insightsAverage(
+                    durationText(l10n, insights.averageMinutes))),
               ],
             ),
           ),

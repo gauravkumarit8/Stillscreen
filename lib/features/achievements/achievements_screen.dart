@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/achievements.dart';
 import '../../core/goal.dart';
 import '../../core/session_log.dart';
+import '../../l10n/l10n.dart';
 
 class AchievementsScreen extends ConsumerWidget {
   const AchievementsScreen({super.key});
@@ -18,13 +19,14 @@ class AchievementsScreen extends ConsumerWidget {
     final all = computeAchievements(stats);
     final unlocked = all.where((a) => a.unlocked).length;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Achievements')),
+      appBar: AppBar(title: Text(l10n.achievementsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text('$unlocked of ${all.length} unlocked',
+          Text(l10n.achievementsUnlocked(unlocked, all.length),
               style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 16),
           for (final a in all)
@@ -52,10 +54,10 @@ class AchievementsScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(a.title,
+                            Text(a.titleOf(l10n),
                                 style: text.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.w600)),
-                            Text(a.description),
+                            Text(a.descriptionOf(l10n)),
                           ],
                         ),
                       ),

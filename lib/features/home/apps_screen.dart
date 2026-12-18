@@ -196,7 +196,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
                 final packSelected = packages.every(selected.contains);
                 return FilterChip(
                   avatar: Icon(pack.icon, size: 18),
-                  label: Text('${pack.name} (${packages.length})'),
+                  label: Text('${pack.nameOf(l10n)} (${packages.length})'),
                   selected: packSelected,
                   onSelected: (_) =>
                       _setMany(ref, widget.kind, packages, !packSelected),

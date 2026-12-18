@@ -292,5 +292,210 @@
   },
   "appsBlockBody": "This looks like a payment, banking or authenticator app. You might need it for a payment or a login code while blocking is on.",
   "appsKeepAvailable": "Keep it available",
-  "appsBlockAnyway": "Block anyway"
+  "appsBlockAnyway": "Block anyway",
+  "levelName1": "Seed",
+  "levelName2": "Sprout",
+  "levelName3": "Sapling",
+  "levelName4": "Bloom",
+  "levelName5": "Tree",
+  "levelName6": "Grove",
+  "levelName7": "Forest",
+  "levelName8": "Summit",
+  "levelLabel": "Level {index} · {name}",
+  "@levelLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "levelTopReached": "Top level reached",
+  "levelToNext": "{time} to {name}",
+  "@levelToNext": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "achFirstSessionTitle": "First step",
+  "achFirstSessionDesc": "Finish your first focus session",
+  "achStreak3Title": "Warming up",
+  "achStreak3Desc": "Reach a 3-day streak",
+  "achStreak7Title": "On a roll",
+  "achStreak7Desc": "Reach a 7-day streak",
+  "achStreak30Title": "Habit formed",
+  "achStreak30Desc": "Reach a 30-day streak",
+  "achHours5Title": "Five hours in",
+  "achHours5Desc": "Focus for 5 hours in total",
+  "achHours25Title": "Deep diver",
+  "achHours25Desc": "Focus for 25 hours in total",
+  "achHours100Title": "Centurion",
+  "achHours100Desc": "Focus for 100 hours in total",
+  "achLongSessionTitle": "Long haul",
+  "achLongSessionDesc": "Focus for 60 minutes in one session",
+  "achEarlyBirdTitle": "Early bird",
+  "achEarlyBirdDesc": "Start a session between 5 and 7 AM",
+  "recapNone": "No focus time yet this week. One short session gets it going.",
+  "recapStart": "You focused for {total} this week. A great start.",
+  "@recapStart": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "recapMore": "You focused for {total} this week, {diff} more than last week.",
+  "@recapMore": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "recapLess": "You focused for {total} this week, {diff} less than last week.",
+  "@recapLess": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "recapSame": "You focused for {total} this week, the same as last week.",
+  "@recapSame": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "recapBestDay": "Best day: {day}, {duration}",
+  "@recapBestDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "weekday1": "Monday",
+  "weekday2": "Tuesday",
+  "weekday3": "Wednesday",
+  "weekday4": "Thursday",
+  "weekday5": "Friday",
+  "weekday6": "Saturday",
+  "weekday7": "Sunday",
+  "recapThisWeek": "This week",
+  "recapSessions": "{count, plural, =1{1 session} other{{count} sessions}}",
+  "@recapSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapUrges": "{count, plural, =1{You chose focus once when an app pulled at you.} other{You chose focus {count} times when an app pulled at you.}}",
+  "@recapUrges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsTitle": "Your pattern",
+  "insightsBestPart": "You focus most in the {part}.",
+  "@insightsBestPart": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsAverage": "Your average session is {time}.",
+  "@insightsAverage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayPartMorning": "morning",
+  "dayPartAfternoon": "afternoon",
+  "dayPartEvening": "evening",
+  "dayPartNight": "late night",
+  "levelCardTitle": "Focus level",
+  "pomodoroRound": "Round {round} of {total}",
+  "@pomodoroRound": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "packSocial": "Social media",
+  "packVideo": "Video & streaming",
+  "packGames": "Games",
+  "packMessaging": "Messaging",
+  "packShopping": "Shopping & delivery",
+  "packWork": "Work apps",
+  "subjectMaths": "Maths",
+  "subjectPhysics": "Physics",
+  "subjectChemistry": "Chemistry",
+  "subjectBiology": "Biology",
+  "subjectEnglish": "English",
+  "subjectRevision": "Revision",
+  "subjectDeepWork": "Deep work",
+  "subjectWriting": "Writing",
+  "subjectCoding": "Coding",
+  "subjectEmail": "Email",
+  "subjectLearning": "Learning",
+  "sessionTipBody": "On your phone, swiping Stillscreen away from recent apps stops blocking.\n\nTo keep blocking on:\n1. While a session runs, Stillscreen hides from recent apps so it cannot be swiped away by mistake. Open it from its icon.\n2. Before you start, you can also open recent apps, long-press the Stillscreen card, and tap the lock icon.\n3. Do not use Clear all or a cleaner app during a session.\n4. In Settings, allow Autostart and set battery to No restrictions.\n\nIf blocking ever stops, Stillscreen will tell you on the home screen.",
+  "achievementsTitle": "Achievements",
+  "achievementsUnlocked": "{unlocked} of {total} unlocked",
+  "@achievementsUnlocked": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

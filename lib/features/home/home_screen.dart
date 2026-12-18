@@ -148,7 +148,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l10n.keepBlockingTitle),
-        content: const SingleChildScrollView(child: Text(sessionTipText)),
+        content: SingleChildScrollView(child: Text(ctx.l10n.sessionTipBody)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -392,7 +392,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Future<void> _pickSubject() async {
     final picked = await askSubject(
       context,
-      suggestions: suggestedSubjects(ref.read(userModeProvider)),
+      suggestions:
+          suggestedSubjectsOf(context.l10n, ref.read(userModeProvider)),
       current: _subject,
     );
     if (picked == null || !mounted) return;

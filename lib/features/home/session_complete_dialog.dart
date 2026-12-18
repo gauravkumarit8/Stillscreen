@@ -45,8 +45,8 @@ Future<CompleteChoice> showSessionComplete(
               if (round != null) ...[
                 Text(
                   round.isLastOfCycle
-                      ? l10n.completeCycleDone(round.label)
-                      : round.label,
+                      ? l10n.completeCycleDone(round.labelOf(l10n))
+                      : round.labelOf(l10n),
                   style: text.titleSmall?.copyWith(color: stillTeal),
                 ),
                 const SizedBox(height: 4),
@@ -86,7 +86,7 @@ Future<CompleteChoice> showSessionComplete(
                               style: text.titleSmall
                                   ?.copyWith(fontWeight: FontWeight.w600),
                             ),
-                            Text(l10n.levelUpNow(levelUp.label)),
+                            Text(l10n.levelUpNow(levelUp.labelOf(l10n))),
                           ],
                         ),
                       ),
@@ -110,7 +110,9 @@ Future<CompleteChoice> showSessionComplete(
                         const Icon(Icons.emoji_events_outlined,
                             size: 20, color: stillTeal),
                         const SizedBox(width: 8),
-                        Expanded(child: Text('${b.title}: ${b.description}')),
+                        Expanded(
+                            child: Text(
+                                '${b.titleOf(l10n)}: ${b.descriptionOf(l10n)}')),
                       ],
                     ),
                   ),
