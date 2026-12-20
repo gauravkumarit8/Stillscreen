@@ -18,6 +18,7 @@ import '../../core/session_log.dart';
 import '../../core/support_service.dart';
 import '../../core/theme_mode.dart';
 import '../../core/winddown.dart';
+import '../../l10n/l10n.dart';
 import 'goal_dialog.dart';
 import 'reason_dialog.dart';
 
@@ -72,6 +73,16 @@ class SettingsScreen extends ConsumerWidget {
       if (!opened && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Could not open Google Play.')),
+        );
+      }
+    }
+
+    Future<void> openWebsite() async {
+      final l10n = context.l10n;
+      final opened = await ref.read(supportServiceProvider).openUrl(websiteUrl);
+      if (!opened && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.linkOpenFailed)),
         );
       }
     }
@@ -219,6 +230,12 @@ class SettingsScreen extends ConsumerWidget {
             onTap: rateOnPlay,
           ),
           _Header('About'),
+          ListTile(
+            title: Text(context.l10n.settingsWebsiteTitle),
+            subtitle: Text(context.l10n.settingsWebsiteSubtitle),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: openWebsite,
+          ),
           ListTile(
             title: const Text('Privacy at a glance'),
             subtitle: const Text('What stays on your phone'),

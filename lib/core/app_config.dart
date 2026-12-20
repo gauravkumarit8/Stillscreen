@@ -12,6 +12,10 @@ const playMarketUri = 'market://details?id=$playPackageId';
 /// Where the "Send feedback" button sends email.
 const feedbackEmail = 'gaurav954624@gmail.com';
 
+/// The app's website: features, screenshots and help. Opened from Settings.
+/// It is also a good link for the "Website" field of the Play listing.
+const websiteUrl = 'https://grvthakur.bid/stillscreen/';
+
 /// Opened from Settings. Keep it identical to the link in Play Console.
 const privacyPolicyUrl =
     'https://gauravkumarit8.github.io/stillscreen/privacy-policy.html';
