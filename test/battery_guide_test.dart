@@ -13,6 +13,14 @@ void main() {
     }
   });
 
+  test('Tecno, Infinix and itel get their own steps', () {
+    for (final m in ['TECNO', 'Infinix', 'itel', 'TRANSSION']) {
+      final steps = stepsFor(m);
+      expect(steps.length, greaterThan(2), reason: m);
+      expect(steps.any((s) => s.contains('Phone Master')), isTrue, reason: m);
+    }
+  });
+
   test('brand matching ignores case', () {
     expect(stepsFor('XIAOMI').first, contains('Autostart'));
     expect(stepsFor('Samsung').first, contains('Background usage limits'));

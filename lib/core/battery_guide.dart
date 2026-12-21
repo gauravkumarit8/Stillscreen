@@ -61,6 +61,17 @@ List<String> stepsFor(String manufacturer) {
       'Set Stillscreen battery usage to Unrestricted.',
     ];
   }
+  // Transsion brands: very common on low-end phones in India, Africa and the
+  // Middle East, and they stop background apps aggressively.
+  if (_matches(manufacturer, ['tecno', 'infinix', 'itel', 'transsion'])) {
+    return [
+      'Turn off Power saving mode (Settings, then Battery), or set it to Standard.',
+      'In app settings for Stillscreen, open Battery and allow background activity (or choose Unrestricted).',
+      'In Phone Master or XManager, open Auto start management and turn on Stillscreen.',
+      'In Settings, Apps, Special access, Background activity permissions, allow Stillscreen.',
+      'Open recent apps and lock Stillscreen. Never swipe it away: that stops blocking.',
+    ];
+  }
   if (_matches(manufacturer, ['huawei', 'honor'])) {
     return [
       'Open App launch, find Stillscreen, and switch it to Manage manually.',
