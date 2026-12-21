@@ -7,8 +7,11 @@ import 'support_service.dart';
 
 /// A rating is only asked for after the person has really used the app, and
 /// never more than once in a while.
-const reviewMinCompletedSessions = 5;
-const reviewMinDaysSinceFirstSession = 3;
+// Most people who leave do so within a day or two, so the card has to reach
+// the ones who stay early: after a few finished sessions, once they have
+// come back the day after their first one.
+const reviewMinCompletedSessions = 3;
+const reviewMinDaysSinceFirstSession = 1;
 const reviewSnoozeDays = 14;
 
 /// Whether the rating card should be on the home screen.

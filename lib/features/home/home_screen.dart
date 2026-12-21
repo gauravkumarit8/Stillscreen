@@ -519,7 +519,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final batteryDone = ref.watch(batteryGuideDoneProvider);
     final reviewVisible = ref.watch(reviewCardVisibleProvider);
     final pauseSuggestionVisible = ref.watch(pauseSuggestionVisibleProvider);
-    // Only one alert at a time, the most urgent first.
+    // Only one alert at a time, the most urgent first: blocking problems, then
+    // the rating card (easy to dismiss), then the battery guide.
     final Widget? alert;
     if (active && _permissionGranted && !_serviceRunning) {
       alert = BlockingStoppedCard(
@@ -527,10 +528,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       );
     } else if (!_permissionGranted) {
       alert = _PermissionNotice(onTap: _turnOnBlocking);
+    } else if (!active && reviewVisible) {
+      // Before the battery guide: that card stays until the guide is finished,
+      // which many people never do, and it would hide this one for good.
+      alert = const ReviewCard();
     } else if (!batteryDone) {
       alert = const BatteryGuideCard();
-    } else if (!active && reviewVisible) {
-      alert = const ReviewCard();
     } else if (!active && pauseSuggestionVisible) {
       alert = const PauseSuggestionCard();
     } else {

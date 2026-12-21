@@ -54,7 +54,7 @@ void main() {
     test('does not ask too early', () {
       expect(
         shouldAskForReview(
-            log: sessions(3), now: now, done: false, snoozedUntil: null),
+            log: sessions(2), now: now, done: false, snoozedUntil: null),
         isFalse,
       );
     });
