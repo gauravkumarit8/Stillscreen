@@ -532,5 +532,48 @@
   "shareMenuFailed": "Could not open the share menu.",
   "settingsWebsiteTitle": "Stillscreen website",
   "settingsWebsiteSubtitle": "Features, screenshots and help",
-  "linkOpenFailed": "Could not open the link."
+  "linkOpenFailed": "Could not open the link.",
+  "setupTestTitle": "Try it now",
+  "setupTestBody": "Start a {minutes}-minute test, then open one of your chosen apps to watch Stillscreen step in.",
+  "@setupTestBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "setupTestAction": "Start a {minutes}-minute test",
+  "@setupTestAction": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "setupTestLocked": "Finish steps 1 and 2 first.",
+  "setupPicked": "We picked {names} because they often distract. Change them any time.",
+  "@setupPicked": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "setupChangeApps": "Change apps",
+  "firstTestRunningTitle": "Test session running",
+  "firstTestRunningBody": "Press Home and open {app}. Stillscreen should step in right away.",
+  "@firstTestRunningBody": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "firstTestRunningBodyGeneric": "Press Home and open one of your chosen apps. Stillscreen should step in right away.",
+  "firstTestWorkedTitle": "It works!",
+  "firstTestWorkedBody": "Stillscreen stepped in when you opened an app. You are ready to focus.",
+  "firstTestHelpTitle": "Did you see the pause screen?",
+  "firstTestHelpBody": "If not, your phone may be stopping Stillscreen in the background. Two quick checks usually fix it.",
+  "firstTestCheck": "Check blocking",
+  "firstTestPhoneSteps": "Phone steps"
 }

@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/pause_suggestion.dart';
 import '../../core/streak_sync.dart';
 import '../../core/exam.dart';
+import '../../core/first_test.dart';
 import '../../core/power/power_settings.dart';
 import '../../core/session_tip.dart';
 import '../../core/levels.dart';
@@ -36,6 +37,7 @@ import 'accessibility_disclosure.dart';
 import 'custom_length_dialog.dart';
 import 'demo_menu.dart';
 import 'end_session_dialog.dart';
+import 'first_test_card.dart';
 import 'session_complete_dialog.dart';
 import 'blocking_stopped_card.dart';
 import 'pause_suggestion_card.dart';
@@ -90,6 +92,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     Future.microtask(_settleIfFinished);
     // Opened from the shortcut or the Quick Settings tile.
     Future.microtask(_handleLaunchAction);
+    // Sent here by setup to run the short test session.
+    Future.microtask(_runFirstTestIfAsked);
   }
 
   @override
@@ -299,7 +303,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   /// Start, unless nothing would be blocked. In that case, ask first, so a
   /// session never silently does nothing.
-  Future<void> _start() async {
+  /// Setup asks Home to run the short test session. The usual start checks
+  /// still run, so a missing permission is dealt with the usual way.
+  /// True while the setup test session is running and not yet dismissed.
+  bool _firstTestVisible() {
+    final prefs = ref.read(sharedPrefsProvider);
+    final testStart = prefs.getInt(firstTestStartKey);
+    if (testStart == null || (prefs.getBool(firstTestDoneKey) ?? false)) {
+      return false;
+    }
+    // Only for a session that began after the test was asked for.
+    final sessionStart = prefs.getInt(sessionStartKey) ?? 0;
+    return sessionStart >= testStart;
+  }
+
+  Future<void> _runFirstTestIfAsked() async {
+    if (!ref.read(pendingFirstTestProvider)) return;
+    ref.read(pendingFirstTestProvider.notifier).state = false;
+    final end = _sessionEnd;
+    if (end != null && end.isAfter(DateTime.now())) return;
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setInt(
+      firstTestStartKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
+    await prefs.setBool(firstTestDoneKey, false);
+    if (!mounted) return;
+    await _start(minutes: firstTestMinutes);
+  }
+
+  Future<void> _start({int? minutes}) async {
     final engine = ref.read(blockingEngineProvider);
     final granted = await engine.isPermissionGranted();
     if (mounted) setState(() => _permissionGranted = granted);
@@ -336,13 +369,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         );
       }
     }
-    await _beginSession(willBlock: check == StartCheck.ready);
+    await _beginSession(willBlock: check == StartCheck.ready, minutes: minutes);
   }
 
-  Future<void> _beginSession({required bool willBlock}) async {
+  Future<void> _beginSession({required bool willBlock, int? minutes}) async {
     final engine = ref.read(blockingEngineProvider);
     final prefs = ref.read(sharedPrefsProvider);
-    final duration = Duration(minutes: _pickedMinutes);
+    final duration = Duration(minutes: minutes ?? _pickedMinutes);
     final now = DateTime.now();
 
     await engine.setBlockedApps(ref.read(blockedAppsProvider));
@@ -501,6 +534,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ref.read(reminderServiceProvider).markGoalReached(dayKey(DateTime.now()));
       }
     });
+    // Setup can ask for the test session while Home is already built.
+    ref.listen<bool>(pendingFirstTestProvider, (_, asked) {
+      if (asked) _runFirstTestIfAsked();
+    });
     // New mode means new reminder wording.
     ref.listen<UserMode?>(userModeProvider, (_, __) {
       ref.read(reminderProvider.notifier).resync();
@@ -528,6 +565,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       );
     } else if (!_permissionGranted) {
       alert = _PermissionNotice(onTap: _turnOnBlocking);
+    } else if (active && _firstTestVisible()) {
+      alert = FirstTestCard(onDone: () => setState(() {}));
     } else if (!active && reviewVisible) {
       // Before the battery guide: that card stays until the guide is finished,
       // which many people never do, and it would hide this one for good.

@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_packs.dart';
 import '../../core/blocking/blocking_engine.dart';
+import '../../core/essential_apps.dart';
+import '../../core/first_test.dart';
 import '../../core/installed_apps.dart';
 import '../../core/prefs.dart';
+import '../../l10n/l10n.dart';
 import '../home/accessibility_disclosure.dart';
 
 /// Three short steps after choosing a mode, so a new user is not left on a
@@ -21,12 +25,16 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     with WidgetsBindingObserver {
   bool _blockingOn = false;
 
+  /// Names of the apps picked for the person, shown once, so an empty list
+  /// never stands between a new user and their first block.
+  List<String> _pickedNames = const [];
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refresh();
-    Future.microtask(() => ref.read(installedAppsProvider));
+    Future.microtask(_preselect);
   }
 
   @override
@@ -39,6 +47,33 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Back from Android's Accessibility settings.
     if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  /// On the very first visit, when nothing is chosen yet, ticks up to five
+  /// installed social and video apps that usually pull people away. Payment
+  /// and login apps are never picked. The person can change it any time.
+  Future<void> _preselect() async {
+    final prefs = ref.read(sharedPrefsProvider);
+    final apps = await ref.read(installedAppsProvider.future);
+    if (!mounted) return;
+    if (prefs.getBool('setup_preselected') ?? false) return;
+    if (ref.read(blockedAppsProvider).isNotEmpty) return;
+    final picks = apps
+        .where((a) =>
+            !isEssentialApp(a) && (socialPack.matches(a) || videoPack.matches(a)))
+        .take(5)
+        .toList();
+    await prefs.setBool('setup_preselected', true);
+    if (picks.isEmpty) return;
+    await ref
+        .read(blockedAppsProvider.notifier)
+        .setMany(picks.map((a) => a.package), selected: true);
+    if (mounted) setState(() => _pickedNames = picks.map((a) => a.label).toList());
+  }
+
+  void _startTest() {
+    ref.read(pendingFirstTestProvider.notifier).state = true;
+    context.go('/home');
   }
 
   Future<void> _refresh() async {
@@ -61,6 +96,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
       ref.watch(blockedAppsProvider),
     );
     final allDone = _blockingOn && chosen > 0;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Set up Stillscreen')),
@@ -86,30 +122,35 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
           _Step(
             number: 2,
             title: 'Choose apps to block',
-            body: 'Pick the apps that pull you away. One tap adds a whole group, '
-                'like social media.',
+            body: _pickedNames.isEmpty
+                ? 'Pick the apps that pull you away. One tap adds a whole group, '
+                    'like social media.'
+                : l10n.setupPicked(_pickedNames.length > 3
+                    ? '${_pickedNames.take(3).join(', ')} +${_pickedNames.length - 3}'
+                    : _pickedNames.join(', ')),
             done: chosen > 0,
             doneLabel: chosen == 1 ? '1 app chosen' : '$chosen apps chosen',
-            actionLabel: 'Choose apps',
+            actionLabel: l10n.setupChangeApps,
             onAction: () => context.push('/apps'),
           ),
           const SizedBox(height: 12),
           _Step(
             number: 3,
-            title: 'Start your first session',
-            body: 'On the home screen, pick a length and tap Start. Open one of '
-                'your chosen apps to see the pause screen.',
+            title: l10n.setupTestTitle,
+            body: allDone
+                ? l10n.setupTestBody(firstTestMinutes)
+                : l10n.setupTestLocked,
             done: false,
             doneLabel: '',
-            actionLabel: null,
-            onAction: null,
+            actionLabel: l10n.setupTestAction(firstTestMinutes),
+            onAction: allDone ? _startTest : null,
           ),
           const SizedBox(height: 28),
-          FilledButton(
+          TextButton(
             onPressed: () => context.go('/home'),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Text(allDone ? 'Start focusing' : 'Skip for now'),
+              child: Text(allDone ? 'Skip the test' : 'Skip for now'),
             ),
           ),
         ],
