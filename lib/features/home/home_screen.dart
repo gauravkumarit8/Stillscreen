@@ -559,7 +559,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // Only one alert at a time, the most urgent first: blocking problems, then
     // the rating card (easy to dismiss), then the battery guide.
     final Widget? alert;
-    if (active && _permissionGranted && !_serviceRunning) {
+    // Shown whether or not a session is running: after an app update some
+    // phones switch the blocking service off without saying so, and study
+    // hours and mindful pause would then fail silently too.
+    if (_permissionGranted && !_serviceRunning) {
       alert = BlockingStoppedCard(
         onFix: () => ref.read(blockingEngineProvider).openPermissionSettings(),
       );

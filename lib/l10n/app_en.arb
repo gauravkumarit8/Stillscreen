@@ -143,7 +143,7 @@
   },
   "keepGoing": "Keep going",
   "blockingStoppedTitle": "Blocking has stopped",
-  "blockingStoppedBody": "Your phone stopped Stillscreen, often because it was swiped away from recent apps. No apps are being blocked right now. Switch Stillscreen off and on in Accessibility settings, then lock it in recent apps.",
+  "blockingStoppedBody": "Your phone stopped Stillscreen, often after an app update or when it was swiped away from recent apps. No apps are being blocked right now. Switch Stillscreen off and on in Accessibility settings, then lock it in recent apps.",
   "openAccessibilitySettings": "Open Accessibility settings",
   "pauseSuggestTitle": "Try a mindful pause",
   "pauseSuggestBody": "Before an app you choose opens, Stillscreen can add a short breathing pause, even outside focus sessions. In one field study of a similar pause, daily social media use fell by more than a third.",
