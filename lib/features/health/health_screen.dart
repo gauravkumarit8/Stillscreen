@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/block_diagnostics.dart';
@@ -107,6 +108,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen>
         'Blocking state: ${describeState(_diag)}\n'
         'App: $_build\n'
         'Phone: $_maker\n'
+        'Worst delay: ${worstEventDelayMs(_diag.eventLog)} ms\n'
         'Recent activity:\n${describeLog(_diag)}\n'
         'Why the app last stopped: '
         '${describeExits(_exits, DateTime.now()).replaceAll('\n', '; ')}\n'
@@ -172,6 +174,21 @@ class _HealthScreenState extends ConsumerState<HealthScreen>
                 _serviceRunning == false ? 'Open Accessibility settings' : null,
             onAction: ref.read(blockingEngineProvider).openPermissionSettings,
           ),
+          if (worstEventDelayMs(_diag.eventLog) >= eventDelayWarningMs) ...[
+            const SizedBox(height: 12),
+            _CheckRow(
+              title: 'Your phone is delaying Stillscreen',
+              ok: false,
+              detail: 'Android is putting Stillscreen to sleep in the '
+                  'background. Recent block decisions arrived up to '
+                  '${(worstEventDelayMs(_diag.eventLog) / 1000).round()} seconds '
+                  'late, so an app can stay open that long before the pause '
+                  'screen appears. Finish the steps for your phone, keep '
+                  'Stillscreen locked in recent apps, and do not use Clear all.',
+              actionLabel: 'Open phone steps',
+              onAction: () => context.push('/battery'),
+            ),
+          ],
           const SizedBox(height: 12),
           _CheckRow(
             title: 'App build',

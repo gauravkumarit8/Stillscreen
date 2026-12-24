@@ -88,3 +88,19 @@ String describeLog(BlockDiagnostics d) => d.eventLog.trim().isEmpty
 
 String describeState(BlockDiagnostics d) =>
     d.state.isEmpty ? 'Not available yet.' : d.state;
+
+/// From this long, a block decision counts as late: the person has already been
+/// in the app for several seconds before the pause screen appears.
+const eventDelayWarningMs = 3000;
+
+/// The slowest "(event N ms late)" note in the recent log, in milliseconds, or
+/// 0 when none was late. Phones that put Stillscreen to sleep in the background
+/// deliver app changes in a burst, seconds after they happened.
+int worstEventDelayMs(String eventLog) {
+  var worst = 0;
+  for (final match in RegExp(r'event (\d+) ms late').allMatches(eventLog)) {
+    final ms = int.tryParse(match.group(1) ?? '') ?? 0;
+    if (ms > worst) worst = ms;
+  }
+  return worst;
+}
